@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyHub - Quản lý học tập</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font chữ tiếng Việt mềm mại & chữ viết tay -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:ital,wght@0,500;0,600;0,700;0,800;1,500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Tải Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'Quicksand', 'sans-serif'],
+                        handwriting: ['Caveat', 'cursive'],
+                    },
+                    boxShadow: {
+                        'soft': '0 8px 24px -4px rgba(120, 104, 198, 0.12)',
+                        'card': '0 4px 16px -2px rgba(120, 104, 198, 0.08)',
+                        'sticky': '2px 4px 12px rgba(101, 85, 179, 0.12)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #E5E0FA;
+            background-image: radial-gradient(#D4CCF7 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #3A2E6E;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            top: 0px !important; /* Chống đẩy trang xuống khi Google Translate hoạt động */
+        }
+        /* Ẩn hoàn toàn thanh banner mặc định và popup của Google Translate */
+        .goog-te-banner-frame.skiptranslate,
+        .goog-te-gadget-icon,
+        #goog-gt-tt,
+        .goog-te-balloon-frame,
+        iframe.skiptranslate {
+            display: none !important;
+        }
+        .goog-text-highlight {
+            background-color: transparent !important;
+            box-shadow: none !important;
+        }
+        /* Hỗ trợ Dark Mode mượt mà */
+        body.dark {
+            background-color: #191528;
+            background-image: radial-gradient(#2A2342 1px, transparent 1px);
+            color: #F2EAFF;
+        }
+        body.dark .app-shell {
+            background-color: #211B33;
+            border-color: #362D52;
+        }
+        body.dark .card-surface {
+            background-color: #2B2440;
+            border-color: #3E345C;
+            color: #F2EAFF;
+        }
+        body.dark .sub-item {
+            background-color: #352C4F;
+            color: #E8DFFF;
+        }
+        body.dark .sub-item:hover {
+            background-color: #40365E;
+        }
+        body.dark .text-heading {
+            color: #F5F0FF;
+        }
+        body.dark .text-muted-custom {
+            color: #B4A8D6;
+        }
+        body.dark .input-field {
+            background-color: #352C4F;
+            border-color: #4A3E6E;
+            color: #FFFFFF;
+        }
+
+        /* Thanh cuộn tinh tế */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C9BEF5;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A393E8;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-2 sm:p-4 lg:p-6 flex items-center justify-center font-sans antialiased">
+
+    <!-- Container ẩn cho Google Translate Engine -->
+    <div id="google_translate_element" class="hidden"></div>
+
+    <!-- Khung ứng dụng chính -->
+    <div class="app-shell w-full max-w-[1440px] bg-[#F4F1FD] rounded-[28px] shadow-2xl border-4 border-white/80 overflow-hidden flex flex-col lg:flex-row min-h-[840px]">
+
+        <!-- ================= SIDEBAR BÊN TRÁI ================= -->
+        <aside class="w-full lg:w-[240px] bg-gradient-to-b from-[#7B6BC9] to-[#6B5AB8] text-white flex flex-col justify-between shrink-0 relative overflow-hidden select-none">
+            <!-- Trang trí nền nhẹ -->
+            <div class="absolute -top-12 -right-12 w-36 h-36 bg-white/5 rounded-full pointer-events-none"></div>
+            <div class="absolute bottom-32 -left-10 w-28 h-28 bg-white/5 rounded-full pointer-events-none"></div>
+
+            <div class="p-5 pb-2 z-10">
+                <!-- Nút điều khiển cửa sổ macOS -->
+                <div class="flex items-center gap-2 mb-5">
+                    <span class="w-3 h-3 rounded-full bg-[#FF6B6B] inline-block shadow-inner"></span>
+                    <span class="w-3 h-3 rounded-full bg-[#FFD93D] inline-block shadow-inner"></span>
+                    <span class="w-3 h-3 rounded-full bg-[#6BCB77] inline-block shadow-inner"></span>
+                </div>
+
+                <!-- Logo StudyHub -->
+                <div class="flex flex-col items-center text-center mb-6">
+                    <div class="w-14 h-14 bg-white/15 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-2 shadow-inner border border-white/20">
+                        <svg class="w-9 h-9 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 3L1 9L5 11.18V17.18L12 21L19 17.18V11.18L21 10.09V17H23V9L12 3ZM18.82 9L12 12.72L5.18 9L12 5.28L18.82 9ZM17 15.99L12 18.72L7 15.99V12.27L12 15L17 12.27V15.99Z"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-2xl font-extrabold tracking-tight text-white notranslate">StudyHub</h1>
+                    <p class="text-[11px] text-purple-200 font-medium tracking-wider mt-0.5 notranslate">Learn • Plan • Achieve</p>
+                </div>
+
+                <!-- Menu điều hướng đa trang -->
+                <nav id="sidebar-nav" class="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0">
+                    <button onclick="showPage('home', this)" class="nav-btn active flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#998AE0] text-white font-bold text-sm shadow-sm transition-all shrink-0">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                        <span>Trang chủ</span>
+                    </button>
+                    <button onclick="showPage('calendar', this)" class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-2xl text-purple-100 hover:bg-white/10 font-semibold text-sm transition-all shrink-0">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                        <span>Lịch học</span>
+                    </button>
+                    <button onclick="showPage('tasks', this)" class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-2xl text-purple-100 hover:bg-white/10 font-semibold text-sm transition-all shrink-0">
+                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                        <span>Nhiệm vụ</span>
+                    </button>
+                    <button onclick="showPage('library', this)" class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-2xl text-purple-100 hover:bg-white/10 font-semibold text-sm transition-all shrink-0">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                        <span>Tài liệu</span>
+                    </button>
+                    <button onclick="showPage('analytics', this)" class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-2xl text-purple-100 hover:bg-white/10 font-semibold text-sm transition-all shrink-0">
+                        <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                        <span>Thống kê</span>
+                    </button>
+                    <button onclick="showPage('settings', this)" class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-2xl text-purple-100 hover:bg-white/10 font-semibold text-sm transition-all shrink-0">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span>Cài đặt</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Trích dẫn & Hình minh họa mèo đọc sách ở dưới cùng -->
+            <div class="hidden lg:flex flex-col items-center pt-2 z-10">
+                <div class="px-5 text-center mb-1">
+                    <p class="text-xs italic text-purple-100/95 leading-relaxed font-medium">
+                        “Học tốt hôm nay,<br>vững vàng tương lai ♡”
+                    </p>
+                </div>
+
+                <!-- SVG Minh họa chú mèo dễ thương đọc sách -->
+                <div class="w-full flex justify-center items-end pt-1">
+                    <svg class="w-44 h-32 drop-shadow-md" viewBox="0 0 200 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M150 135C168 132 178 115 170 102C164 93 153 102 156 112C158 119 152 125 144 126" stroke="#F8F6FF" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M55 58L47 24L80 43Z" fill="#FFFDF9" stroke="#4D3E78" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M57 52L52 32L72 44Z" fill="#FFB5C5"/>
+                        <path d="M145 58L153 24L120 43Z" fill="#9D92C4" stroke="#4D3E78" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M143 52L148 32L128 44Z" fill="#FFB5C5"/>
+                        <ellipse cx="100" cy="76" rx="52" ry="42" fill="#FFFDF9" stroke="#4D3E78" stroke-width="3"/>
+                        <path d="M114 36C136 41 151 56 151 76C151 82 149 88 146 93C133 88 123 74 123 58C123 48 119 41 114 36Z" fill="#9D92C4"/>
+                        <path d="M74 73C77 68 83 68 86 73" stroke="#4D3E78" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M114 73C117 68 123 68 126 73" stroke="#4D3E78" stroke-width="3" stroke-linecap="round"/>
+                        <ellipse cx="68" cy="83" rx="7" ry="4.5" fill="#FFADC0" opacity="0.8"/>
+                        <ellipse cx="132" cy="83" rx="7" ry="4.5" fill="#FFADC0" opacity="0.8"/>
+                        <ellipse cx="100" cy="80" rx="3.5" ry="2.5" fill="#FF8FA8"/>
+                        <path d="M93 86C96 90 100 88 100 84C100 88 104 90 107 86" stroke="#4D3E78" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M56 112C50 132 52 155 60 165H140C148 155 150 132 144 112" fill="#FFFDF9" stroke="#4D3E78" stroke-width="3"/>
+                        <path d="M46 114L100 124L154 114L148 158L100 166L52 158L46 114Z" fill="#7D6BC9" stroke="#4D3E78" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M51 111L100 121L149 111L144 152L100 160L56 152L51 111Z" fill="#FFFFFF" stroke="#4D3E78" stroke-width="2.5" stroke-linejoin="round"/>
+                        <line x1="100" y1="121" x2="100" y2="160" stroke="#4D3E78" stroke-width="2.5"/>
+                        <path d="M62 126L90 131M62 135L88 140M63 144L85 148" stroke="#C5B9F2" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M138 126L110 131M138 135L112 140M137 144L115 148" stroke="#C5B9F2" stroke-width="2.5" stroke-linecap="round"/>
+                        <ellipse cx="52" cy="133" rx="9" ry="7" fill="#FFFDF9" stroke="#4D3E78" stroke-width="2.5"/>
+                        <ellipse cx="148" cy="133" rx="9" ry="7" fill="#FFFDF9" stroke="#4D3E78" stroke-width="2.5"/>
+                    </svg>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================= KHU VỰC NỘI DUNG CHÍNH BÊN PHẢI ================= -->
+        <main class="flex-1 p-4 sm:p-6 flex flex-col gap-5 overflow-y-auto">
+
+            <!-- 1. THANH HEADER TRÊN CÙNG -->
+            <header class="flex items-center justify-between gap-3 sm:gap-4">
+                <!-- Thanh tìm kiếm bo tròn -->
+                <div class="relative w-full max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-[#8D82B8] absolute left-4 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="searchInput" oninput="searchContent(this.value)" placeholder="Tìm kiếm bài học, nhiệm vụ..."
+                        class="card-surface w-full bg-white/90 hover:bg-white focus:bg-white text-sm text-[#3A2E6E] placeholder-[#9B91C2] pl-11 pr-4 py-2.5 rounded-full shadow-card border border-purple-100 focus:outline-none focus:ring-2 focus:ring-[#9B8AE6] transition-all">
+                </div>
+
+                <!-- Bộ chọn ngôn ngữ toàn cầu, Chuông thông báo & Avatar người dùng -->
+                <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+
+                    <!-- NÚT CHỌN NGÔN NGỮ TOÀN CẦU (135+ NGÔN NGỮ) -->
+                    <button onclick="openLanguageModal()" title="Đổi ngôn ngữ toàn thế giới"
+                        class="card-surface notranslate h-10 px-3.5 rounded-full bg-white/90 hover:bg-white flex items-center gap-2 text-[#5A4B9C] shadow-card border border-purple-100 transition-all active:scale-95">
+                        <i data-lucide="globe" class="w-4 h-4 text-[#7E6CD1]"></i>
+                        <span id="headerLangFlag" class="text-sm leading-none">🇻🇳</span>
+                        <span id="headerLangName" class="hidden md:inline text-xs font-extrabold text-heading max-w-[96px] truncate">Tiếng Việt</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#8D82B8]"></i>
+                    </button>
+
+                    <!-- Nút chuông thông báo (Mặc định 0 thông báo) -->
+                    <div class="relative">
+                        <button onclick="toggleNotifications()" class="card-surface w-10 h-10 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-[#5A4B9C] shadow-card border border-purple-100 transition-transform active:scale-95">
+                            <i data-lucide="bell" class="w-5 h-5"></i>
+                        </button>
+                        <span id="notif-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#FF6B6B] text-white text-[11px] font-bold flex items-center justify-center border-2 border-[#F4F1FD]">0</span>
+
+                        <!-- Dropdown thông báo -->
+                        <div id="notif-dropdown" class="card-surface hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-purple-100 p-4 z-50">
+                            <div class="flex items-center justify-between pb-2 mb-2 border-b border-purple-100">
+                                <span class="text-xs font-bold text-heading">Thông báo (0)</span>
+                            </div>
+                            <div class="py-4 text-center text-xs text-muted-custom">
+                                Chưa có thông báo nào mới 🌸
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Avatar & Tên hiển thị -->
+                    <div class="flex items-center gap-2 cursor-pointer group" onclick="showPage('settings')">
+                        <div class="w-10 h-10 rounded-full bg-[#D9CEFA] p-0.5 border-2 border-white shadow-card overflow-hidden">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <rect width="100" height="100" fill="#EAE2FF"/>
+                                <path d="M22 48C22 25 36 14 50 14C64 14 78 25 78 48C78 72 82 88 82 88H18C18 88 22 72 22 48Z" fill="#5A4246"/>
+                                <circle cx="50" cy="52" r="22" fill="#FFE8DC"/>
+                                <path d="M28 48C32 32 45 26 50 26C55 26 68 32 72 48C66 39 58 37 50 42C42 37 34 39 28 48Z" fill="#5A4246"/>
+                                <circle cx="41" cy="53" r="3" fill="#3D2B2E"/>
+                                <circle cx="59" cy="53" r="3" fill="#3D2B2E"/>
+                                <circle cx="42" cy="52" r="1" fill="#FFF"/>
+                                <circle cx="60" cy="52" r="1" fill="#FFF"/>
+                                <ellipse cx="36" cy="59" rx="4" ry="2.2" fill="#FF9EB5" opacity="0.7"/>
+                                <ellipse cx="64" cy="59" rx="4" ry="2.2" fill="#FF9EB5" opacity="0.7"/>
+                                <path d="M46 61Q50 65 54 61" stroke="#D96B7E" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                <path d="M32 88C34 76 42 73 50 73C58 73 66 76 68 88" fill="#8D79E0"/>
+                            </svg>
+                        </div>
+                        <span id="headerUserName" class="hidden sm:inline text-sm font-extrabold text-heading">Học sinh</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-[#6B5CA8] group-hover:translate-y-0.5 transition-transform"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ===================================================================== -->
+            <!-- TRANG 1: TRANG CHỦ (DASHBOARD 3 CỘT GIỐNG ẢNH MẪU, DỮ LIỆU = 0)        -->
+            <!-- ===================================================================== -->
+            <section id="page-home" class="page-section flex flex-col gap-5">
+
+                <!-- BANNER CHÀO MỪNG MÀU TÍM NHẠT -->
+                <div class="relative bg-gradient-to-r from-[#DDD4FA] via-[#E5DDFC] to-[#D7CCFA] rounded-[24px] px-5 sm:px-8 py-4 sm:py-0 min-h-[156px] flex flex-col md:flex-row items-center justify-between shadow-soft border border-white/80 overflow-hidden">
+                    <svg class="absolute top-3 left-[36%] w-5 h-5 text-[#FACC15] opacity-80 animate-pulse" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.8 8.5L22 9.2L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.2L9.2 8.5L12 2Z"/></svg>
+                    <svg class="absolute bottom-4 right-[23%] w-4 h-4 text-[#FBBF24] opacity-90" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.8 8.5L22 9.2L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.2L9.2 8.5L12 2Z"/></svg>
+                    <svg class="hidden sm:block absolute top-3 right-[24%] w-10 h-10 text-[#917EE0] opacity-75 animate-float" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+                    </svg>
+
+                    <!-- Bên trái: Nhân vật Anime dễ thương giơ tay cổ vũ -->
+                    <div class="flex items-center gap-4 sm:gap-6 z-10 w-full md:w-auto">
+                        <div class="hidden sm:block w-[165px] h-[156px] shrink-0 self-end -mb-1 relative">
+                            <svg viewBox="0 0 210 195" class="w-full h-full drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M48 85C40 42 70 16 108 16C146 16 174 44 166 90C162 115 174 142 162 165C150 185 52 185 44 160C36 135 53 112 48 85Z" fill="#5D4648" stroke="#3D2B2D" stroke-width="3"/>
+                                <path d="M46 118C32 108 26 92 31 78C35 67 49 68 53 79C56 88 55 98 63 106" fill="#FFEADF" stroke="#3D2B2D" stroke-width="3" stroke-linecap="round"/>
+                                <circle cx="38" cy="74" r="13" fill="#FFEADF" stroke="#3D2B2D" stroke-width="3"/>
+                                <path d="M31 73C34 71 38 72 40 75M34 68C37 66 41 67 43 70" stroke="#3D2B2D" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M24 134C22 118 35 106 50 112L66 132L52 178H22C18 164 25 148 24 134Z" fill="#FAF7FF" stroke="#3D2B2D" stroke-width="3" stroke-linejoin="round"/>
+                                <path d="M62 135C74 126 136 126 148 135L160 195H50L62 135Z" fill="#FAF7FF" stroke="#3D2B2D" stroke-width="3" stroke-linejoin="round"/>
+                                <path d="M86 130L105 145L124 130" fill="#E6DFFF" stroke="#3D2B2D" stroke-width="2.5" stroke-linejoin="round"/>
+                                <circle cx="105" cy="143" r="5" fill="#8B78E6" stroke="#3D2B2D" stroke-width="2"/>
+                                <path d="M66 84C66 56 84 42 108 42C132 42 150 56 150 84C150 110 132 126 108 126C84 126 66 110 66 84Z" fill="#FFEADF" stroke="#3D2B2D" stroke-width="3"/>
+                                <path d="M63 82C65 50 84 32 108 32C132 32 151 50 153 82C146 66 138 60 131 74C125 58 114 55 107 75C100 55 89 58 83 74C76 60 69 66 63 82Z" fill="#695052" stroke="#3D2B2D" stroke-width="3" stroke-linejoin="round"/>
+                                <path d="M84 45C94 40 120 40 132 45" stroke="#9B7E80" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M82 86C86 79 94 79 98 86" stroke="#3D2B2D" stroke-width="3.2" stroke-linecap="round"/>
+                                <path d="M118 86C122 79 130 79 134 86" stroke="#3D2B2D" stroke-width="3.2" stroke-linecap="round"/>
+                                <ellipse cx="79" cy="95" rx="8" ry="4.5" fill="#FF9EB5" opacity="0.75"/>
+                                <ellipse cx="137" cy="95" rx="8" ry="4.5" fill="#FF9EB5" opacity="0.75"/>
+                                <path d="M98 99C102 113 114 113 118 99H98Z" fill="#FF7B93" stroke="#3D2B2D" stroke-width="2.5" stroke-linejoin="round"/>
+                                <path d="M102 106C106 109 110 109 114 106" fill="#FFB3C1"/>
+                                <path d="M174 52L192 43M178 65L198 63M176 78L194 84" stroke="#FACC15" stroke-width="4.5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+
+                        <div class="py-2">
+                            <h2 class="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#382B73] tracking-tight flex items-center gap-2 flex-wrap">
+                                <span id="bannerGreeting">Xin chào! Chúc bạn học tập tốt</span>
+                                <span class="inline-block animate-bounce">👋</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-[#5D5096] font-semibold mt-1">
+                                Cố gắng học tập nhé! Bạn đã sẵn sàng cho một ngày thật hiệu quả chưa?
+                            </p>
+                            <div class="mt-3.5 inline-flex items-center gap-2 bg-[#7E6CD1] text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-sm">
+                                <span class="text-[#FDE047]">★</span>
+                                <span id="todayDateLabel">Hôm nay là một ngày tuyệt vời để bắt đầu!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bên phải: Giấy ghi chú màu kem nghiêng "Dream big, Study hard!" -->
+                    <div class="hidden md:flex items-center justify-center pr-2 z-10">
+                        <div class="bg-[#FDF6E2] border border-[#EFE3C2] px-6 py-4 rounded-xl shadow-sticky -rotate-3 hover:rotate-0 transition-transform duration-300 relative w-48 text-center">
+                            <div class="w-12 h-3 bg-white/70 border border-amber-200/60 absolute -top-1.5 left-1/2 -translate-x-1/2 rounded-sm"></div>
+                            <p class="font-handwriting text-2xl font-bold text-[#4B3F72] leading-tight notranslate">
+                                Dream big,<br>Study hard!
+                            </p>
+                            <div class="flex justify-end mt-1 pr-2">
+                                <span class="text-[#7E6CD1] text-sm">♡</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LƯỚI NỘI DUNG CHÍNH 3 CỘT -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+                    <!-- ==================== CỘT 1 (4 cột) ==================== -->
+                    <div class="lg:col-span-4 flex flex-col gap-5">
+
+                        <!-- Card: Lịch học tuần này (Hỗ trợ chuyển tuần tự động theo ngày thêm mới) -->
+                        <div class="card-surface bg-white rounded-[24px] p-5 shadow-card border border-purple-50 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-xl bg-[#EFEBFD] text-[#7E6CD1] flex items-center justify-center">
+                                            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-extrabold text-base text-heading leading-tight">Lịch học tuần này</h3>
+                                            <p id="weekRangeLabel" class="text-[11px] font-bold text-muted-custom notranslate"></p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button onclick="changeCalendarWeek(-1)" title="Tuần trước" class="w-7 h-7 rounded-full hover:bg-[#EFEBFD] text-[#6B5CA8] flex items-center justify-center transition-colors">
+                                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                        </button>
+                                        <button onclick="changeCalendarWeek(1)" title="Tuần sau" class="w-7 h-7 rounded-full hover:bg-[#EFEBFD] text-[#6B5CA8] flex items-center justify-center transition-colors">
+                                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                        </button>
+                                        <button onclick="showPage('calendar')" class="ml-1 text-xs font-bold text-[#7E6CD1] hover:underline">+ Thêm</button>
+                                    </div>
+                                </div>
+
+                                <!-- Hàng chọn ngày T2 - CN -->
+                                <div id="week-days-row" class="grid grid-cols-7 gap-1 text-center mb-4 select-none"></div>
+
+                                <!-- Danh sách lịch học / sự kiện trong tuần đang chọn -->
+                                <div id="dashboardClassesList" class="space-y-2.5">
+                                    <div class="text-center py-6 text-xs font-semibold text-muted-custom">
+                                        Chưa có lịch học nào trong tuần.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card: Đếm giờ học không giới hạn (Stopwatch) -->
+                        <div class="bg-gradient-to-br from-[#EAE3FC] to-[#DFD5FA] rounded-[24px] p-5 shadow-card border border-white/80 relative overflow-hidden">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-7 h-7 rounded-full bg-white/80 text-[#7E6CD1] flex items-center justify-center shadow-2xs">
+                                        <i data-lucide="clock" class="w-4 h-4"></i>
+                                    </div>
+                                    <h3 class="font-extrabold text-sm sm:text-base text-[#3A2E6E]">Đếm giờ học</h3>
+                                </div>
+                                <span class="text-[11px] font-bold bg-white/75 text-[#5B4B9E] px-2.5 py-0.5 rounded-full">Không giới hạn</span>
+                            </div>
+
+                            <div class="flex items-end justify-between relative z-10">
+                                <div class="pl-1 pb-1">
+                                    <div id="stopwatch-display" class="text-3xl sm:text-[34px] font-black text-[#4B3B96] tracking-wider mb-1 font-sans notranslate">
+                                        00:00:00
+                                    </div>
+                                    <p class="text-[11px] font-bold text-[#6252A3] mb-3">
+                                        Hôm nay đã học: <span id="todayStudyTimeQuick" class="font-black text-[#4B3B96]">0 phút</span>
+                                    </p>
+                                    <div class="flex items-center gap-2.5">
+                                        <button id="stopwatch-toggle-btn" onclick="toggleStopwatch()" title="Bắt đầu / Tạm dừng"
+                                            class="w-11 h-11 rounded-full bg-[#7360C7] hover:bg-[#624FB8] text-white flex items-center justify-center shadow-md transition-transform active:scale-95">
+                                            <i id="stopwatch-icon" data-lucide="play" class="w-5 h-5 fill-white ml-0.5"></i>
+                                        </button>
+                                        <button onclick="saveStudySession()" title="Lưu phiên học"
+                                            class="px-3.5 h-10 rounded-full bg-white hover:bg-purple-50 text-[#5B4B9E] font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-transform active:scale-95">
+                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-[#7360C7]"></i>
+                                            <span>Lưu phiên</span>
+                                        </button>
+                                        <button onclick="resetStopwatch()" title="Đặt lại về 00:00:00"
+                                            class="w-10 h-10 rounded-full bg-white/80 hover:bg-white text-[#5B4B9E] flex items-center justify-center shadow-sm transition-transform active:scale-95">
+                                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- SVG Minh họa chú mèo ngủ cạnh chồng sách -->
+                                <div class="w-32 h-24 -mr-2 -mb-2 shrink-0">
+                                    <svg viewBox="0 0 180 140" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M126 38C126 26 122 20 112 18C115 27 121 31 126 32" fill="#6BCB77" stroke="#4D3E78" stroke-width="2"/>
+                                        <path d="M126 38C127 25 134 19 144 19C140 28 133 32 126 32" fill="#8CE096" stroke="#4D3E78" stroke-width="2"/>
+                                        <path d="M126 42V30" stroke="#4D3E78" stroke-width="2.2" stroke-linecap="round"/>
+                                        <rect x="26" y="114" width="112" height="16" rx="6" fill="#9A89E3" stroke="#4D3E78" stroke-width="2.5"/>
+                                        <rect x="34" y="118" width="96" height="8" rx="3" fill="#FFFFFF"/>
+                                        <rect x="34" y="99" width="102" height="15" rx="6" fill="#7D6BC9" stroke="#4D3E78" stroke-width="2.5"/>
+                                        <rect x="42" y="103" width="86" height="7" rx="3" fill="#FFFDF7"/>
+                                        <path d="M88 99C88 76 112 64 136 68C156 71 168 86 164 104C161 116 146 122 126 122" fill="#FFFDF9" stroke="#4D3E78" stroke-width="2.5"/>
+                                        <path d="M128 68C148 70 163 83 163 100C152 99 142 88 142 74" fill="#9D92C4"/>
+                                        <path d="M148 118C162 118 168 108 162 101" stroke="#4D3E78" stroke-width="2.5" stroke-linecap="round"/>
+                                        <ellipse cx="96" cy="80" rx="34" ry="26" fill="#FFFDF9" stroke="#4D3E78" stroke-width="2.5"/>
+                                        <path d="M68 65L63 44L84 56Z" fill="#FFFDF9" stroke="#4D3E78" stroke-width="2.5" stroke-linejoin="round"/>
+                                        <path d="M124 65L129 44L108 56Z" fill="#9D92C4" stroke="#4D3E78" stroke-width="2.5" stroke-linejoin="round"/>
+                                        <path d="M77 80C80 84 86 84 89 80" stroke="#4D3E78" stroke-width="2.3" stroke-linecap="round"/>
+                                        <path d="M103 80C106 84 112 84 115 80" stroke="#4D3E78" stroke-width="2.3" stroke-linecap="round"/>
+                                        <ellipse cx="74" cy="86" rx="5" ry="3" fill="#FFADC0" opacity="0.8"/>
+                                        <ellipse cx="118" cy="86" rx="5" ry="3" fill="#FFADC0" opacity="0.8"/>
+                                        <circle cx="96" cy="85" r="2.2" fill="#FF8FA8"/>
+                                        <ellipse cx="76" cy="99" rx="10" ry="6" fill="#FFFDF9" stroke="#4D3E78" stroke-width="2.5"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== CỘT 2 (5 cột) ==================== -->
+                    <div class="lg:col-span-5 flex flex-col gap-5">
+
+                        <!-- Card: Danh sách nhiệm vụ (Mặc định trống = 0) -->
+                        <div class="card-surface bg-white rounded-[24px] p-5 shadow-card border border-purple-50 flex-1 flex flex-col">
+                            <div class="flex items-center justify-between gap-2 mb-3.5">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-xl bg-[#EFEBFD] text-[#7E6CD1] flex items-center justify-center">
+                                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                                    </div>
+                                    <h3 class="font-extrabold text-base text-heading">Danh sách nhiệm vụ (<span id="totalTasks" class="notranslate">0</span>)</h3>
+                                </div>
+                                <button onclick="showPage('tasks')" class="flex items-center gap-1 bg-[#EFEBFD] hover:bg-[#E2DBFA] text-[#6654B8] px-3 py-1.5 rounded-full text-xs font-extrabold transition-colors">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    <span>Thêm mới</span>
+                                </button>
+                            </div>
+
+                            <!-- Các tab lọc nhiệm vụ -->
+                            <div class="flex items-center gap-2 mb-4 flex-wrap">
+                                <button onclick="setTaskFilter('all', this)" class="task-filter-btn active px-3.5 py-1 rounded-full text-xs font-bold bg-[#7E6CD1] text-white transition-all">
+                                    Tất cả
+                                </button>
+                                <button onclick="setTaskFilter('pending', this)" class="task-filter-btn px-3.5 py-1 rounded-full text-xs font-bold bg-[#F3F0FC] text-[#6B5CA8] hover:bg-[#E8E2FA] transition-all">
+                                    Chưa hoàn thành
+                                </button>
+                                <button onclick="setTaskFilter('completed', this)" class="task-filter-btn px-3.5 py-1 rounded-full text-xs font-bold bg-[#F3F0FC] text-[#6B5CA8] hover:bg-[#E8E2FA] transition-all">
+                                    Đã hoàn thành
+                                </button>
+                            </div>
+
+                            <!-- Danh sách công việc trên Dashboard -->
+                            <div id="dashboardTasks" class="space-y-2.5 overflow-y-auto max-h-[295px] pr-1 flex-1">
+                                <div class="text-center py-10 text-xs font-semibold text-muted-custom">
+                                    Chưa có nhiệm vụ nào.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card: Buổi học sắp tới -->
+                        <div class="card-surface bg-white rounded-[24px] p-5 shadow-card border border-purple-50">
+                            <div class="flex items-center justify-between mb-3.5">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-xl bg-[#EFEBFD] text-[#7E6CD1] flex items-center justify-center">
+                                        <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+                                    </div>
+                                    <h3 class="font-extrabold text-base text-heading">Buổi học sắp tới</h3>
+                                </div>
+                                <button onclick="showPage('calendar')" class="flex items-center gap-1 text-xs font-bold text-[#7E6CD1] hover:text-[#5B48B3] transition-colors">
+                                    <span>Xem tất cả</span>
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+
+                            <div id="upcomingClassesList" class="space-y-2.5">
+                                <div class="text-center py-4 text-xs font-semibold text-muted-custom">
+                                    Chưa có buổi học sắp tới.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== CỘT 3 (3 cột) ==================== -->
+                    <div class="lg:col-span-3 flex flex-col gap-5">
+
+                        <!-- Card: Tiến độ học tập (Mặc định 0%) -->
+                        <div class="card-surface bg-white rounded-[24px] p-5 shadow-card border border-purple-50">
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-7 h-7 rounded-xl bg-[#EFEBFD] text-[#7E6CD1] flex items-center justify-center">
+                                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                                    </div>
+                                    <h3 class="font-extrabold text-sm sm:text-base text-heading">Tiến độ học tập</h3>
+                                </div>
+                                <span class="bg-[#F3F0FC] text-[#5F4FA6] text-xs font-bold px-2.5 py-1 rounded-full">Hôm nay</span>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-3">
+                                <!-- Biểu đồ tròn Donut SVG (0% mặc định) -->
+                                <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+                                    <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="38" fill="none" stroke="#EAE4FA" stroke-width="11"/>
+                                        <circle id="donut-circle" cx="50" cy="50" r="38" fill="none" stroke="#8573D6" stroke-width="11"
+                                            stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" class="transition-all duration-500"/>
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                        <span id="percentage" class="text-xl font-black text-heading leading-none notranslate">0%</span>
+                                        <span class="text-[10px] font-bold text-muted-custom mt-0.5">Hoàn thành</span>
+                                        <span class="text-[#FACC15] text-xs mt-0.5">★</span>
+                                    </div>
+                                </div>
+
+                                <!-- Chú thích & Biểu đồ cột T2-CN (Mức 0) -->
+                                <div class="flex-1 flex flex-col justify-between gap-3">
+                                    <div class="space-y-1.5 text-[11px]">
+                                        <div class="flex items-center justify-between">
+                                            <span class="flex items-center gap-1.5 text-muted-custom font-semibold">
+                                                <span class="w-2 h-2 rounded-full bg-[#8573D6]"></span>Đã xong
+                                            </span>
+                                            <span id="completedTasks" class="font-extrabold text-heading notranslate">0</span>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="flex items-center gap-1.5 text-muted-custom font-semibold">
+                                                <span class="w-2 h-2 rounded-full bg-[#DFD7FA]"></span>Còn lại
+                                            </span>
+                                            <span id="remainingTasks" class="font-extrabold text-heading notranslate">0</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Biểu đồ cột T2 - CN (Cập nhật tự động theo thời gian học trong tuần) -->
+                                    <div class="pt-1 border-t border-purple-50">
+                                        <div id="miniWeekStudyBars" class="flex items-end justify-between h-12 gap-1.5 px-1">
+                                            <div class="flex flex-col items-center gap-1 flex-1"><div class="w-full bg-[#EAE4FA] rounded-t-md h-1.5"></div><span class="text-[9px] font-bold text-muted-custom">T2</span></div>
+                                            <div class="flex flex-col items-center gap-1 flex-1"><div class="w-full bg-[#EAE4FA] rounded-t-md h-1.5"></div><span class="text-[9px] font-bold text-muted-custom">T3</span></div>
+                                            <div class="flex flex-col items-center gap-1 flex-1"><div class="w-full bg-[#EAE4FA] rounded-t-md h-1.5"></div><span class="text-[9px] font-bold text-muted-custom">T4</span></div>
+                                            <div class="flex flex-col items-center gap-1 flex-1"><div class="w-full bg-[#EAE4FA] rounded-t-md h-1.5"></div><span class="text-[9px] font-bold text-muted-custom">T5</span></div>
+                                            <div class="flex flex-col items-center gap-1 flex-1"><div class="w-full bg-[#EAE4FA] rounded-t-md h-1.5"></div><span class="text-[9px] font-bold text-muted-custom">T6</span></div>
+                                            <div class="flex flex-col items-center gap-1 flex-1"><div class="w-full bg-[#EAE4FA] rounded-t-md h-1.5"></div><span class="text-[9px] font-bold text-muted-custom">T7</span></div>
+                                            <div class="flex flex-col items-center gap-1 flex-1"><div class="w-full bg-[#EAE4FA] rounded-t-md h-1.5"></div><span class="text-[9px] font-bold text-muted-custom">CN</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card: Mục tiêu của bạn (Mặc định trống = 0%) -->
+                        <div class="card-surface bg-white rounded-[24px] p-5 shadow-card border border-purple-50">
+                            <div class="flex items-center justify-between mb-3.5">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-7 h-7 rounded-xl bg-[#FCE7F3] text-[#EC4899] flex items-center justify-center">
+                                        <i data-lucide="target" class="w-4 h-4"></i>
+                                    </div>
+                                    <h3 class="font-extrabold text-sm sm:text-base text-heading">Mục tiêu của bạn</h3>
+                                </div>
+                                <button onclick="openGoalModal()" class="flex items-center gap-1 text-xs font-bold text-[#7E6CD1] hover:underline">
+                                    <span>+ Thêm</span>
+                                </button>
+                            </div>
+
+                            <div id="dashboardGoalsList" class="space-y-3.5">
+                                <div class="text-center py-3 text-xs font-semibold text-muted-custom">
+                                    Chưa có mục tiêu nào (0%).
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card: Công cụ nhanh -->
+                        <div class="card-surface bg-white rounded-[24px] p-5 shadow-card border border-purple-50 flex-1 flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-7 h-7 rounded-xl bg-[#EFEBFD] text-[#7E6CD1] flex items-center justify-center">
+                                        <i data-lucide="zap" class="w-4 h-4 fill-[#7E6CD1]"></i>
+                                    </div>
+                                    <h3 class="font-extrabold text-sm sm:text-base text-heading">Công cụ nhanh</h3>
+                                </div>
+                                <span class="text-[#9E8CE6] text-xs font-bold">✦</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2">
+                                <button onclick="showPage('tasks')" class="group bg-[#F3F0FC] hover:bg-[#8573D6] p-2.5 rounded-2xl flex flex-col items-center justify-center text-center transition-all">
+                                    <div class="w-8 h-8 rounded-xl bg-white text-[#7E6CD1] flex items-center justify-center mb-1.5 shadow-2xs group-hover:scale-105 transition-transform">
+                                        <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+                                    </div>
+                                    <span class="text-[11px] font-extrabold text-[#3A2E6E] group-hover:text-white leading-tight">Ghi chú nhiệm vụ</span>
+                                </button>
+
+                                <button onclick="showPage('calendar')" class="group bg-[#F3F0FC] hover:bg-[#8573D6] p-2.5 rounded-2xl flex flex-col items-center justify-center text-center transition-all">
+                                    <div class="w-8 h-8 rounded-xl bg-white text-[#7E6CD1] flex items-center justify-center mb-1.5 shadow-2xs group-hover:scale-105 transition-transform">
+                                        <i data-lucide="alarm-clock-check" class="w-4 h-4"></i>
+                                    </div>
+                                    <span class="text-[11px] font-extrabold text-[#3A2E6E] group-hover:text-white leading-tight">Đặt lịch học</span>
+                                </button>
+
+                                <button onclick="showPage('library')" class="group bg-[#F3F0FC] hover:bg-[#8573D6] p-2.5 rounded-2xl flex flex-col items-center justify-center text-center transition-all">
+                                    <div class="w-8 h-8 rounded-xl bg-white text-[#7E6CD1] flex items-center justify-center mb-1.5 shadow-2xs group-hover:scale-105 transition-transform">
+                                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                                    </div>
+                                    <span class="text-[11px] font-extrabold text-[#3A2E6E] group-hover:text-white leading-tight">Thư viện tài liệu</span>
+                                </button>
+
+                                <button onclick="showPage('analytics')" class="group bg-[#F3F0FC] hover:bg-[#8573D6] p-2.5 rounded-2xl flex flex-col items-center justify-center text-center transition-all">
+                                    <div class="w-8 h-8 rounded-xl bg-white text-[#7E6CD1] flex items-center justify-center mb-1.5 shadow-2xs group-hover:scale-105 transition-transform">
+                                        <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                                    </div>
+                                    <span class="text-[11px] font-extrabold text-[#3A2E6E] group-hover:text-white leading-tight">Thống kê học tập</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- TRANG 4: TÀI LIỆU (HỖ TRỢ CẢ TỆP VÀ DÁN LINK URL)                      -->
+            <!-- ===================================================================== -->
+            <section id="page-library" class="page-section hidden flex-col gap-5">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-heading">📚 Thư viện tài liệu</h2>
+
+                <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <h3 class="font-extrabold text-base text-heading">Lưu trữ tài liệu</h3>
+                        <!-- Chọn loại tài liệu: Dán link hoặc Tải tệp -->
+                        <div class="flex items-center gap-2 bg-[#F3F0FC] p-1 rounded-full">
+                            <button type="button" id="docTypeLinkBtn" onclick="switchDocInputType('link')"
+                                class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-[#7E6CD1] text-white transition-all">
+                                🔗 Dán link tài liệu
+                            </button>
+                            <button type="button" id="docTypeFileBtn" onclick="switchDocInputType('file')"
+                                class="px-3.5 py-1 rounded-full text-xs font-extrabold text-[#6B5CA8] hover:text-[#3A2E6E] transition-all">
+                                📁 Tải tệp lên
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+                        <input id="fileName" type="text" placeholder="Tên tài liệu (VD: Đề cương Toán)..."
+                            class="input-field px-4 py-2.5 rounded-2xl bg-[#F6F4FD] border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B78E6]">
+
+                        <!-- Ô nhập Link URL -->
+                        <input id="fileLinkInput" type="url" placeholder="Dán đường dẫn URL (https://...)..."
+                            class="input-field px-4 py-2.5 rounded-2xl bg-[#F6F4FD] border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B78E6]">
+
+                        <!-- Ô chọn File (ẩn mặc định) -->
+                        <input id="fileUpload" type="file"
+                            class="hidden input-field px-3 py-2 rounded-2xl bg-[#F6F4FD] border border-purple-100 text-xs">
+
+                        <button onclick="addFile()" class="bg-[#7E6CD1] hover:bg-[#6A57C2] text-white font-extrabold text-sm px-5 py-2.5 rounded-2xl shadow-sm transition-all">
+                            + Lưu tài liệu
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50">
+                    <h3 class="font-extrabold text-base text-heading mb-4">Tài liệu của tôi</h3>
+                    <div id="fileList" class="space-y-3">
+                        <p class="text-sm text-muted-custom">Chưa có tài liệu nào.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- TRANG 5: THỐNG KÊ (NHIỆM VỤ + THỜI GIAN HỌC)                           -->
+            <!-- ===================================================================== -->
+            <section id="page-analytics" class="page-section hidden flex-col gap-5">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-heading">📊 Thống kê học tập</h2>
+
+                <!-- Hàng 1: Thống kê nhiệm vụ -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                    <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50">
+                        <h3 class="text-xs font-bold text-muted-custom mb-2">Tổng nhiệm vụ</h3>
+                        <div class="text-3xl font-black text-[#7E6CD1] notranslate" id="statTotal">0</div>
+                    </div>
+                    <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50">
+                        <h3 class="text-xs font-bold text-muted-custom mb-2">Đã hoàn thành</h3>
+                        <div class="text-3xl font-black text-[#7E6CD1] notranslate" id="statDone">0</div>
+                    </div>
+                    <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50">
+                        <h3 class="text-xs font-bold text-muted-custom mb-2">Tỷ lệ hoàn thành</h3>
+                        <div class="text-3xl font-black text-[#7E6CD1] notranslate" id="statPercent">0%</div>
+                    </div>
+                </div>
+
+                <!-- Hàng 2: Thống kê thời gian học -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="card-surface bg-white rounded-[24px] p-5 shadow-card border border-purple-50">
+                        <div class="flex items-center gap-2 text-xs font-bold text-muted-custom mb-2">
+                            <i data-lucide="clock" class="w-4 h-4 text-[#7E6CD1]"></i>
+                            <span>Tổng thời gian học</span>
+                        </div>
+                        <div class="text-2xl font-black text-[#7E6CD1]" id="statTotalStudyTime">0 phút</div>
+                    </div>
+
+                    <div class="card-surface bg-white rounded-[24px] p-5 shadow-card border border-purple-50">
+                        <div class="flex items-center gap-2 text-xs font-bold text-muted-custom mb-2">
+                            <i data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
+                            <span>Thời gian học hôm nay</span>
+                        </div>
+                        <div class="text-2xl font-black text-[#7E6CD1]" id="statTodayStudyTime">0 phút</div>
+                    </div>
+
+                    <div class="card-surface bg-white rounded-[24px] p-5 shadow-card border border-purple-50">
+                        <div class="flex items-center gap-2 text-xs font-bold text-muted-custom mb-2">
+                            <i data-lucide="layers" class="w-4 h-4 text-emerald-500"></i>
+                            <span>Số phiên học đã lưu</span>
+                        </div>
+                        <div class="text-2xl font-black text-[#7E6CD1] notranslate" id="statSessionCount">0</div>
+                    </div>
+
+                    <div class="card-surface bg-white rounded-[24px] p-5 shadow-card border border-purple-50">
+                        <div class="flex items-center gap-2 text-xs font-bold text-muted-custom mb-2">
+                            <i data-lucide="trending-up" class="w-4 h-4 text-pink-500"></i>
+                            <span>Trung bình mỗi phiên</span>
+                        </div>
+                        <div class="text-2xl font-black text-[#7E6CD1]" id="statAvgStudyTime">0 phút</div>
+                    </div>
+                </div>
+
+                <!-- Biểu đồ cột thời gian học trong tuần T2 - CN -->
+                <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-extrabold text-base text-heading">⏱️ Biểu đồ thời gian học trong tuần (T2 - CN)</h3>
+                            <p class="text-xs text-muted-custom mt-0.5">Tự động cập nhật khi bạn nhấn "Lưu phiên" ở bộ đếm giờ học</p>
+                        </div>
+                    </div>
+                    <div id="analyticsStudyChart" class="grid grid-cols-7 gap-3 items-end h-44 pt-6 px-2 border-b border-purple-100">
+                        <!-- Render bằng JS -->
+                    </div>
+                </div>
+
+                <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50">
+                    <h3 class="font-extrabold text-base text-heading mb-2">Tiến độ mục tiêu chung</h3>
+                    <p class="text-xs text-muted-custom mb-3">Tỷ lệ hoàn thành nhiệm vụ học tập</p>
+                    <div class="w-full h-3 bg-[#EFEBFD] rounded-full overflow-hidden mb-2">
+                        <div id="analyticsBar" class="h-full bg-gradient-to-r from-[#9B79EB] to-[#7551C8] rounded-full transition-all duration-500" style="width:0%"></div>
+                    </div>
+                    <p id="analyticsText" class="text-xs font-extrabold text-[#7E6CD1]">0% hoàn thành</p>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- TRANG 2: LỊCH HỌC                                                     -->
+            <!-- ===================================================================== -->
+            <section id="page-calendar" class="page-section hidden flex-col gap-5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-heading flex items-center gap-2">
+                        <span>📅 Lịch học của tôi</span>
+                    </h2>
+                </div>
+
+                <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50">
+                    <h3 class="font-extrabold text-base text-heading mb-4">Thêm lịch học mới</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <input id="className" type="text" placeholder="Tên môn học (VD: Toán)"
+                            class="input-field px-4 py-2.5 rounded-2xl bg-[#F6F4FD] border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B78E6]">
+                        <input id="classDate" type="date"
+                            class="input-field px-4 py-2.5 rounded-2xl bg-[#F6F4FD] border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B78E6]">
+                        <input id="classTime" type="text" placeholder="Giờ học (VD: 07:00 - 08:30)"
+                            class="input-field px-4 py-2.5 rounded-2xl bg-[#F6F4FD] border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B78E6]">
+                        <button onclick="addClass()" class="bg-[#7E6CD1] hover:bg-[#6A57C2] text-white font-extrabold text-sm px-5 py-2.5 rounded-2xl shadow-sm transition-all">
+                            + Thêm lịch
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50">
+                    <h3 class="font-extrabold text-base text-heading mb-4">Danh sách lịch học</h3>
+                    <div id="classList" class="space-y-3">
+                        <p class="text-sm text-muted-custom">Chưa có lịch học nào.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- TRANG 3: NHIỆM VỤ                                                     -->
+            <!-- ===================================================================== -->
+            <section id="page-tasks" class="page-section hidden flex-col gap-5">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-heading">☑️ Quản lý nhiệm vụ</h2>
+
+                <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50">
+                    <h3 class="font-extrabold text-base text-heading mb-4">Thêm nhiệm vụ mới</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <input id="taskName" type="text" placeholder="Tên nhiệm vụ..."
+                            class="input-field px-4 py-2.5 rounded-2xl bg-[#F6F4FD] border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B78E6]">
+                        <input id="taskDeadline" type="date"
+                            class="input-field px-4 py-2.5 rounded-2xl bg-[#F6F4FD] border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B78E6]">
+                        <select id="taskPriority"
+                            class="input-field px-4 py-2.5 rounded-2xl bg-[#F6F4FD] border border-purple-100 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#8B78E6]">
+                            <option value="Cao">Ưu tiên cao</option>
+                            <option value="Trung bình">Ưu tiên trung bình</option>
+                            <option value="Thấp">Ưu tiên thấp</option>
+                        </select>
+                        <button onclick="addTask()" class="bg-[#7E6CD1] hover:bg-[#6A57C2] text-white font-extrabold text-sm px-5 py-2.5 rounded-2xl shadow-sm transition-all">
+                            + Thêm nhiệm vụ
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50">
+                    <h3 class="font-extrabold text-base text-heading mb-4">Danh sách công việc</h3>
+                    <div id="taskList" class="space-y-2.5">
+                        <p class="text-sm text-muted-custom">Chưa có nhiệm vụ nào.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- TRANG 6: CÀI ĐẶT                                                      -->
+            <!-- ===================================================================== -->
+            <section id="page-settings" class="page-section hidden flex-col gap-5">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-heading">⚙️ Cài đặt</h2>
+
+                <!-- Cài đặt Ngôn ngữ toàn cầu -->
+                <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-extrabold text-base text-heading flex items-center gap-2">
+                            <i data-lucide="globe" class="w-4 h-4 text-[#7E6CD1]"></i>
+                            <span>Ngôn ngữ hiển thị toàn cầu</span>
+                        </h3>
+                        <p class="text-xs text-muted-custom mt-1">Chuyển đổi StudyHub sang hơn 135+ ngôn ngữ trên khắp thế giới.</p>
+                    </div>
+                    <button onclick="openLanguageModal()" class="notranslate bg-[#EFEBFD] hover:bg-[#E2DBFA] text-[#5B48B3] text-xs font-extrabold px-4 py-2.5 rounded-full flex items-center gap-2 transition-all">
+                        <span id="settingLangFlag" class="text-base leading-none">🇻🇳</span>
+                        <span id="settingLangLabel">Tiếng Việt (Vietnamese)</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50 space-y-4">
+                    <h3 class="font-extrabold text-base text-heading">Thông tin cá nhân</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
+                        <input id="settingDisplayName" type="text" placeholder="Tên hiển thị (VD: Nguyễn Ngọc Lam)"
+                            class="input-field px-4 py-2.5 rounded-2xl bg-[#F6F4FD] border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B78E6]">
+                        <input id="settingEmail" type="text" placeholder="Email của bạn"
+                            class="input-field px-4 py-2.5 rounded-2xl bg-[#F6F4FD] border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B78E6]">
+                    </div>
+                    <button onclick="saveProfileSettings()" class="bg-[#7E6CD1] hover:bg-[#6A57C2] text-white text-xs font-extrabold px-5 py-2.5 rounded-full transition-all">
+                        Lưu thông tin
+                    </button>
+                </div>
+
+                <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-extrabold text-base text-heading">Giao diện & Dữ liệu</h3>
+                        <p class="text-xs text-muted-custom mt-1">Chuyển đổi chế độ sáng/tối hoặc đặt lại toàn bộ dữ liệu về 0.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="toggleDark()" class="bg-[#7E6CD1] hover:bg-[#6A57C2] text-white text-xs font-extrabold px-5 py-2.5 rounded-full transition-all">
+                            🌙 Bật / Tắt chế độ tối
+                        </button>
+                        <button onclick="resetAllData()" class="bg-rose-100 hover:bg-rose-200 text-rose-600 text-xs font-extrabold px-4 py-2.5 rounded-full transition-all">
+                            🗑️ Xóa sạch dữ liệu về 0
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-surface bg-white rounded-[24px] p-6 shadow-card border border-purple-50 space-y-3">
+                    <h3 class="font-extrabold text-base text-heading">Thông báo</h3>
+                    <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+                        <input type="checkbox" checked class="accent-[#7E6CD1] w-4 h-4">
+                        <span>Nhắc nhở nhiệm vụ</span>
+                    </label>
+                    <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+                        <input type="checkbox" checked class="accent-[#7E6CD1] w-4 h-4">
+                        <span>Nhắc lịch học</span>
+                    </label>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ================= MODAL CHỌN NGÔN NGỮ TOÀN THẾ GIỚI (135+ NGÔN NGỮ) ================= -->
+    <div id="language-modal" onclick="if(event.target === this) closeLanguageModal()" class="hidden fixed inset-0 bg-[#2C2159]/45 backdrop-blur-xs z-50 flex items-center justify-center p-4 notranslate">
+        <div class="card-surface bg-white rounded-[28px] w-full max-w-2xl p-5 sm:p-6 shadow-2xl border border-purple-100 flex flex-col max-h-[85vh]">
+            <!-- Header Modal -->
+            <div class="flex items-center justify-between pb-3 border-b border-purple-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-2xl bg-[#EFEBFD] text-[#7E6CD1] flex items-center justify-center">
+                        <i data-lucide="globe" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-base sm:text-lg font-extrabold text-heading">Chọn ngôn ngữ toàn cầu</h4>
+                        <p class="text-[11px] font-semibold text-muted-custom">Hỗ trợ hơn 135+ ngôn ngữ trên khắp thế giới 🌍</p>
+                    </div>
+                </div>
+                <button onclick="closeLanguageModal()" class="w-8 h-8 rounded-full hover:bg-purple-50 flex items-center justify-center text-muted-custom transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Thanh tìm kiếm ngôn ngữ -->
+            <div class="relative my-3.5">
+                <i data-lucide="search" class="w-4 h-4 text-[#8D82B8] absolute left-4 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="langSearchInput" oninput="filterLanguages(this.value)"
+                    placeholder="Tìm ngôn ngữ (VD: Tiếng Việt, English, 日本語, 한국어, Français, Español, العربية...)"
+                    class="input-field w-full pl-11 pr-4 py-2.5 rounded-2xl bg-[#F6F4FD] border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B78E6]">
+            </div>
+
+            <!-- Ngôn ngữ phổ biến nhanh -->
+            <div class="flex items-center gap-1.5 flex-wrap mb-3 pb-2 border-b border-purple-50">
+                <span class="text-[11px] font-bold text-muted-custom mr-1">Phổ biến:</span>
+                <button onclick="selectLanguage('vi')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F3F0FC] hover:bg-[#7E6CD1] hover:text-white text-[#5B48B3] transition-colors">🇻🇳 Tiếng Việt</button>
+                <button onclick="selectLanguage('en')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F3F0FC] hover:bg-[#7E6CD1] hover:text-white text-[#5B48B3] transition-colors">🇬🇧 English</button>
+                <button onclick="selectLanguage('zh-CN')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F3F0FC] hover:bg-[#7E6CD1] hover:text-white text-[#5B48B3] transition-colors">🇨🇳 中文</button>
+                <button onclick="selectLanguage('ja')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F3F0FC] hover:bg-[#7E6CD1] hover:text-white text-[#5B48B3] transition-colors">🇯🇵 日本語</button>
+                <button onclick="selectLanguage('ko')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F3F0FC] hover:bg-[#7E6CD1] hover:text-white text-[#5B48B3] transition-colors">🇰🇷 한국어</button>
+                <button onclick="selectLanguage('fr')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F3F0FC] hover:bg-[#7E6CD1] hover:text-white text-[#5B48B3] transition-colors">🇫🇷 Français</button>
+                <button onclick="selectLanguage('de')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F3F0FC] hover:bg-[#7E6CD1] hover:text-white text-[#5B48B3] transition-colors">🇩🇪 Deutsch</button>
+                <button onclick="selectLanguage('es')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F3F0FC] hover:bg-[#7E6CD1] hover:text-white text-[#5B48B3] transition-colors">🇪🇸 Español</button>
+                <button onclick="selectLanguage('ru')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F3F0FC] hover:bg-[#7E6CD1] hover:text-white text-[#5B48B3] transition-colors">🇷🇺 Русский</button>
+                <button onclick="selectLanguage('ar')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F3F0FC] hover:bg-[#7E6CD1] hover:text-white text-[#5B48B3] transition-colors">🇸🇦 العربية</button>
+            </div>
+
+            <!-- Danh sách 135+ ngôn ngữ dạng lưới -->
+            <div id="languageGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 overflow-y-auto pr-1 flex-1 min-h-[260px]">
+                <!-- Render bằng JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL THÊM MỤC TIÊU ================= -->
+    <div id="goal-modal" class="hidden fixed inset-0 bg-[#2C2159]/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="card-surface bg-white rounded-[24px] w-full max-w-md p-6 shadow-2xl border border-purple-100">
+            <div class="flex items-center justify-between mb-4">
+                <h4 class="text-lg font-extrabold text-heading">🎯 Thêm mục tiêu học tập</h4>
+                <button onclick="closeGoalModal()" class="w-8 h-8 rounded-full hover:bg-purple-50 flex items-center justify-center text-muted-custom">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="addGoal(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-muted-custom mb-1">Tên mục tiêu</label>
+                    <input type="text" id="goalTitleInput" required placeholder="Ví dụ: Đạt điểm Toán trên 9.0"
+                        class="input-field w-full px-4 py-2.5 rounded-2xl bg-[#F6F4FD] border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B78E6]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-muted-custom mb-1">Tiến độ hiện tại (%)</label>
+                    <input type="range" id="goalPercentInput" min="0" max="100" value="0" oninput="document.getElementById('goalPercentPreview').innerText = this.value + '%'" class="w-full accent-[#7E6CD1]">
+                    <div class="text-right text-xs font-extrabold text-[#7E6CD1] notranslate" id="goalPercentPreview">0%</div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeGoalModal()" class="px-4 py-2 rounded-full text-xs font-bold text-muted-custom hover:bg-purple-50">Đóng</button>
+                    <button type="submit" class="px-5 py-2 rounded-full text-xs font-extrabold bg-[#7E6CD1] hover:bg-[#6A57C2] text-white shadow-sm">Lưu mục tiêu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= TOAST THÔNG BÁO NHANH ================= -->
+    <div id="toast-box" class="fixed bottom-5 right-5 bg-[#4B3B96] text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+        <span id="toast-msg">Thông báo</span>
+    </div>
+
+    <!-- ================= JAVASCRIPT TOÀN BỘ CHỨC NĂNG ================= -->
+    <script>
+        lucide.createIcons();
+
+        // =========================================================================
+        // 0. HỆ THỐNG ĐA NGÔN NGỮ TOÀN THẾ GIỚI (135+ NGÔN NGỮ)
+        // =========================================================================
+        const WORLD_LANGUAGES = [
+            { code: 'vi', flag: '🇻🇳', vi: 'Tiếng Việt', en: 'Vietnamese', native: 'Tiếng Việt' },
+            { code: 'en', flag: '🇬🇧', vi: 'Tiếng Anh', en: 'English', native: 'English' },
+            { code: 'zh-CN', flag: '🇨🇳', vi: 'Tiếng Trung (Giản thể)', en: 'Chinese (Simplified)', native: '简体中文' },
+            { code: 'zh-TW', flag: '🇹🇼', vi: 'Tiếng Trung (Phồn thể)', en: 'Chinese (Traditional)', native: '繁體中文' },
+            { code: 'ja', flag: '🇯🇵', vi: 'Tiếng Nhật', en: 'Japanese', native: '日本語' },
+            { code: 'ko', flag: '🇰🇷', vi: 'Tiếng Hàn', en: 'Korean', native: '한국어' },
+            { code: 'fr', flag: '🇫🇷', vi: 'Tiếng Pháp', en: 'French', native: 'Français' },
+            { code: 'de', flag: '🇩🇪', vi: 'Tiếng Đức', en: 'German', native: 'Deutsch' },
+            { code: 'es', flag: '🇪🇸', vi: 'Tiếng Tây Ban Nha', en: 'Spanish', native: 'Español' },
+            { code: 'ru', flag: '🇷🇺', vi: 'Tiếng Nga', en: 'Russian', native: 'Русский' },
+            { code: 'ar', flag: '🇸🇦', vi: 'Tiếng Ả Rập', en: 'Arabic', native: 'العربية' },
+            { code: 'hi', flag: '🇮🇳', vi: 'Tiếng Hindi', en: 'Hindi', native: 'हिन्दी' },
+            { code: 'th', flag: '🇹🇭', vi: 'Tiếng Thái', en: 'Thai', native: 'ไทย' },
+            { code: 'id', flag: '🇮🇩', vi: 'Tiếng Indonesia', en: 'Indonesian', native: 'Bahasa Indonesia' },
+            { code: 'pt', flag: '🇵🇹', vi: 'Tiếng Bồ Đào Nha', en: 'Portuguese', native: 'Português' },
+            { code: 'it', flag: '🇮🇹', vi: 'Tiếng Ý', en: 'Italian', native: 'Italiano' },
+            { code: 'nl', flag: '🇳🇱', vi: 'Tiếng Hà Lan', en: 'Dutch', native: 'Nederlands' },
+            { code: 'tr', flag: '🇹🇷', vi: 'Tiếng Thổ Nhĩ Kỳ', en: 'Turkish', native: 'Türkçe' },
+            { code: 'pl', flag: '🇵🇱', vi: 'Tiếng Ba Lan', en: 'Polish', native: 'Polski' },
+            { code: 'sv', flag: '🇸🇪', vi: 'Tiếng Thụy Điển', en: 'Swedish', native: 'Svenska' },
+            { code: 'el', flag: '🇬🇷', vi: 'Tiếng Hy Lạp', en: 'Greek', native: 'Ελληνικά' },
+            { code: 'iw', flag: '🇮🇱', vi: 'Tiếng Do Thái', en: 'Hebrew', native: 'עברית' },
+            { code: 'uk', flag: '🇺🇦', vi: 'Tiếng Ukraina', en: 'Ukrainian', native: 'Українська' },
+            { code: 'ms', flag: '🇲🇾', vi: 'Tiếng Mã Lai', en: 'Malay', native: 'Bahasa Melayu' },
+            { code: 'tl', flag: '🇵🇭', vi: 'Tiếng Philippines (Tagalog)', en: 'Filipino', native: 'Tagalog' },
+            { code: 'km', flag: '🇰🇭', vi: 'Tiếng Khmer (Campuchia)', en: 'Khmer', native: 'ភាសាខ្មែរ' },
+            { code: 'lo', flag: '🇱🇦', vi: 'Tiếng Lào', en: 'Lao', native: 'ລາວ' },
+            { code: 'my', flag: '🇲🇲', vi: 'Tiếng Myanmar', en: 'Myanmar (Burmese)', native: 'မြန်မာ' },
+            { code: 'bn', flag: '🇧🇩', vi: 'Tiếng Bengal', en: 'Bengali', native: 'বাংলা' },
+            { code: 'ta', flag: '🇮🇳', vi: 'Tiếng Tamil', en: 'Tamil', native: 'தமிழ்' },
+            { code: 'te', flag: '🇮🇳', vi: 'Tiếng Telugu', en: 'Telugu', native: 'తెలుగు' },
+            { code: 'mr', flag: '🇮🇳', vi: 'Tiếng Marathi', en: 'Marathi', native: 'मराठी' },
+            { code: 'gu', flag: '🇮🇳', vi: 'Tiếng Gujarati', en: 'Gujarati', native: 'ગુજરાતી' },
+            { code: 'kn', flag: '🇮🇳', vi: 'Tiếng Kannada', en: 'Kannada', native: 'ಕನ್ನಡ' },
+            { code: 'ml', flag: '🇮🇳', vi: 'Tiếng Malayalam', en: 'Malayalam', native: 'മലയാളം' },
+            { code: 'pa', flag: '🇮🇳', vi: 'Tiếng Punjabi', en: 'Punjabi', native: 'ਪੰਜਾਬੀ' },
+            { code: 'ur', flag: '🇵🇰', vi: 'Tiếng Urdu', en: 'Urdu', native: 'اردو' },
+            { code: 'fa', flag: '🇮🇷', vi: 'Tiếng Ba Tư', en: 'Persian', native: 'فارسی' },
+            { code: 'da', flag: '🇩🇰', vi: 'Tiếng Đan Mạch', en: 'Danish', native: 'Dansk' },
+            { code: 'no', flag: '🇳🇴', vi: 'Tiếng Na Uy', en: 'Norwegian', native: 'Norsk' },
+            { code: 'fi', flag: '🇫🇮', vi: 'Tiếng Phần Lan', en: 'Finnish', native: 'Suomi' },
+            { code: 'cs', flag: '🇨🇿', vi: 'Tiếng Séc', en: 'Czech', native: 'Čeština' },
+            { code: 'sk', flag: '🇸🇰', vi: 'Tiếng Slovakia', en: 'Slovak', native: 'Slovenčina' },
+            { code: 'hu', flag: '🇭🇺', vi: 'Tiếng Hungary', en: 'Hungarian', native: 'Magyar' },
+            { code: 'ro', flag: '🇷🇴', vi: 'Tiếng Romania', en: 'Romanian', native: 'Română' },
+            { code: 'bg', flag: '🇧🇬', vi: 'Tiếng Bulgaria', en: 'Bulgarian', native: 'Български' },
+            { code: 'hr', flag: '🇭🇷', vi: 'Tiếng Croatia', en: 'Croatian', native: 'Hrvatski' },
+            { code: 'sr', flag: '🇷🇸', vi: 'Tiếng Serbia', en: 'Serbian', native: 'Српски' },
+            { code: 'sl', flag: '🇸🇮', vi: 'Tiếng Slovenia', en: 'Slovenian', native: 'Slovenščina' },
+            { code: 'lt', flag: '🇱🇹', vi: 'Tiếng Litva', en: 'Lithuanian', native: 'Lietuvių' },
+            { code: 'lv', flag: '🇱🇻', vi: 'Tiếng Latvia', en: 'Latvian', native: 'Latviešu' },
+            { code: 'et', flag: '🇪🇪', vi: 'Tiếng Estonia', en: 'Estonian', native: 'Eesti' },
+            { code: 'is', flag: '🇮🇸', vi: 'Tiếng Iceland', en: 'Icelandic', native: 'Íslenska' },
+            { code: 'ga', flag: '🇮🇪', vi: 'Tiếng Ireland', en: 'Irish', native: 'Gaeilge' },
+            { code: 'cy', flag: '🏴󠁧󠁢󠁷󠁬󠁳󠁿', vi: 'Tiếng Wales', en: 'Welsh', native: 'Cymraeg' },
+            { code: 'gd', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', vi: 'Tiếng Gael Scotland', en: 'Scots Gaelic', native: 'Gàidhlig' },
+            { code: 'ca', flag: '🇪🇸', vi: 'Tiếng Catalan', en: 'Catalan', native: 'Català' },
+            { code: 'eu', flag: '🇪🇸', vi: 'Tiếng Basque', en: 'Basque', native: 'Euskara' },
+            { code: 'gl', flag: '🇪🇸', vi: 'Tiếng Galicia', en: 'Galician', native: 'Galego' },
+            { code: 'af', flag: '🇿🇦', vi: 'Tiếng Afrikaans', en: 'Afrikaans', native: 'Afrikaans' },
+            { code: 'sq', flag: '🇦🇱', vi: 'Tiếng Albania', en: 'Albanian', native: 'Shqip' },
+            { code: 'am', flag: '🇪🇹', vi: 'Tiếng Amharic', en: 'Amharic', native: 'አማርኛ' },
+            { code: 'hy', flag: '🇦🇲', vi: 'Tiếng Armenia', en: 'Armenian', native: 'Հայերեն' },
+            { code: 'az', flag: '🇦🇿', vi: 'Tiếng Azerbaijan', en: 'Azerbaijani', native: 'Azərbaycan' },
+            { code: 'be', flag: '🇧🇾', vi: 'Tiếng Belarus', en: 'Belarusian', native: 'Беларуская' },
+            { code: 'bs', flag: '🇧🇦', vi: 'Tiếng Bosnia', en: 'Bosnian', native: 'Bosanski' },
+            { code: 'ceb', flag: '🇵🇭', vi: 'Tiếng Cebuano', en: 'Cebuano', native: 'Cebuano' },
+            { code: 'ny', flag: '🇲🇼', vi: 'Tiếng Chichewa', en: 'Chichewa', native: 'Chichewa' },
+            { code: 'co', flag: '🇫🇷', vi: 'Tiếng Corsica', en: 'Corsican', native: 'Corsu' },
+            { code: 'eo', flag: '🌐', vi: 'Quốc tế ngữ (Esperanto)', en: 'Esperanto', native: 'Esperanto' },
+            { code: 'fy', flag: '🇳🇱', vi: 'Tiếng Frisia', en: 'Frisian', native: 'Frysk' },
+            { code: 'ka', flag: '🇬🇪', vi: 'Tiếng Gruzia', en: 'Georgian', native: 'ქართული' },
+            { code: 'ht', flag: '🇭🇹', vi: 'Tiếng Creole Haiti', en: 'Haitian Creole', native: 'Kreyòl ayisyen' },
+            { code: 'ha', flag: '🇳🇬', vi: 'Tiếng Hausa', en: 'Hausa', native: 'Hausa' },
+            { code: 'haw', flag: '🇺🇸', vi: 'Tiếng Hawaii', en: 'Hawaiian', native: 'ʻŌlelo Hawaiʻi' },
+            { code: 'hmn', flag: '🌏', vi: 'Tiếng H’Mông', en: 'Hmong', native: 'Hmoob' },
+            { code: 'ig', flag: '🇳🇬', vi: 'Tiếng Igbo', en: 'Igbo', native: 'Igbo' },
+            { code: 'jw', flag: '🇮🇩', vi: 'Tiếng Java', en: 'Javanese', native: 'Basa Jawa' },
+            { code: 'kk', flag: '🇰🇿', vi: 'Tiếng Kazakh', en: 'Kazakh', native: 'Қазақ тілі' },
+            { code: 'rw', flag: '🇷🇼', vi: 'Tiếng Kinyarwanda', en: 'Kinyarwanda', native: 'Ikinyarwanda' },
+            { code: 'ku', flag: '🇮🇶', vi: 'Tiếng Kurd', en: 'Kurdish (Kurmanji)', native: 'Kurdî' },
+            { code: 'ky', flag: '🇰🇬', vi: 'Tiếng Kyrgyz', en: 'Kyrgyz', native: 'Кыргызча' },
+            { code: 'la', flag: '🏛️', vi: 'Tiếng Latinh', en: 'Latin', native: 'Latina' },
+            { code: 'lb', flag: '🇱🇺', vi: 'Tiếng Luxembourg', en: 'Luxembourgish', native: 'Lëtzebuergesch' },
+            { code: 'mk', flag: '🇲🇰', vi: 'Tiếng Macedonia', en: 'Macedonian', native: 'Македонски' },
+            { code: 'mg', flag: '🇲🇬', vi: 'Tiếng Malagasy', en: 'Malagasy', native: 'Malagasy' },
+            { code: 'mt', flag: '🇲🇹', vi: 'Tiếng Malta', en: 'Maltese', native: 'Malti' },
+            { code: 'mi', flag: '🇳🇿', vi: 'Tiếng Maori', en: 'Maori', native: 'Māori' },
+            { code: 'mn', flag: '🇲🇳', vi: 'Tiếng Mông Cổ', en: 'Mongolian', native: 'Монгол' },
+            { code: 'ne', flag: '🇳🇵', vi: 'Tiếng Nepal', en: 'Nepali', native: 'नेपाली' },
+            { code: 'or', flag: '🇮🇳', vi: 'Tiếng Odia (Oriya)', en: 'Odia', native: 'ଓଡ଼ିଆ' },
+            { code: 'ps', flag: '🇦🇫', vi: 'Tiếng Pashto', en: 'Pashto', native: 'پښتو' },
+            { code: 'sm', flag: '🇼🇸', vi: 'Tiếng Samoa', en: 'Samoan', native: 'Gagana Samoa' },
+            { code: 'st', flag: '🇱🇸', vi: 'Tiếng Sesotho', en: 'Sesotho', native: 'Sesotho' },
+            { code: 'sn', flag: '🇿🇼', vi: 'Tiếng Shona', en: 'Shona', native: 'ChiShona' },
+            { code: 'sd', flag: '🇵🇰', vi: 'Tiếng Sindhi', en: 'Sindhi', native: 'سنڌي' },
+            { code: 'si', flag: '🇱🇰', vi: 'Tiếng Sinhala', en: 'Sinhala', native: 'සිංහල' },
+            { code: 'so', flag: '🇸🇴', vi: 'Tiếng Somali', en: 'Somali', native: 'Soomaali' },
+            { code: 'su', flag: '🇮🇩', vi: 'Tiếng Sunda', en: 'Sundanese', native: 'Basa Sunda' },
+            { code: 'sw', flag: '🇹🇿', vi: 'Tiếng Swahili', en: 'Swahili', native: 'Kiswahili' },
+            { code: 'tg', flag: '🇹🇯', vi: 'Tiếng Tajik', en: 'Tajik', native: 'Тоҷикӣ' },
+            { code: 'tt', flag: '🇷🇺', vi: 'Tiếng Tatar', en: 'Tatar', native: 'Татар' },
+            { code: 'tk', flag: '🇹🇲', vi: 'Tiếng Turkmen', en: 'Turkmen', native: 'Türkmen' },
+            { code: 'ug', flag: '🌏', vi: 'Tiếng Duy Ngô Nhĩ', en: 'Uyghur', native: 'ئۇيغۇرچە' },
+            { code: 'uz', flag: '🇺🇿', vi: 'Tiếng Uzbek', en: 'Uzbek', native: 'Oʻzbek' },
+            { code: 'xh', flag: '🇿🇦', vi: 'Tiếng Xhosa', en: 'Xhosa', native: 'isiXhosa' },
+            { code: 'yi', flag: '🌐', vi: 'Tiếng Yiddish', en: 'Yiddish', native: 'ייִדיש' },
+            { code: 'yo', flag: '🇳🇬', vi: 'Tiếng Yoruba', en: 'Yoruba', native: 'Yorùbá' },
+            { code: 'zu', flag: '🇿🇦', vi: 'Tiếng Zulu', en: 'Zulu', native: 'isiZulu' },
+            { code: 'as', flag: '🇮🇳', vi: 'Tiếng Assam', en: 'Assamese', native: 'অসমীয়া' },
+            { code: 'ay', flag: '🇧🇴', vi: 'Tiếng Aymara', en: 'Aymara', native: 'Aymar aru' },
+            { code: 'bm', flag: '🇲🇱', vi: 'Tiếng Bambara', en: 'Bambara', native: 'Bamanankan' },
+            { code: 'bho', flag: '🇮🇳', vi: 'Tiếng Bhojpuri', en: 'Bhojpuri', native: 'भोजपुरी' },
+            { code: 'dv', flag: '🇲🇻', vi: 'Tiếng Dhivehi', en: 'Dhivehi', native: 'ދިވެހި' },
+            { code: 'doi', flag: '🇮🇳', vi: 'Tiếng Dogri', en: 'Dogri', native: 'डोगरी' },
+            { code: 'ee', flag: '🇬🇭', vi: 'Tiếng Ewe', en: 'Ewe', native: 'Eʋegbe' },
+            { code: 'gn', flag: '🇵🇾', vi: 'Tiếng Guarani', en: 'Guarani', native: 'Avañeʼẽ' },
+            { code: 'ilo', flag: '🇵🇭', vi: 'Tiếng Ilocano', en: 'Ilocano', native: 'Ilokano' },
+            { code: 'gom', flag: '🇮🇳', vi: 'Tiếng Konkani', en: 'Konkani', native: 'कोंकणी' },
+            { code: 'kri', flag: '🇸🇱', vi: 'Tiếng Krio', en: 'Krio', native: 'Krio' },
+            { code: 'ckb', flag: '🇮🇶', vi: 'Tiếng Kurd (Sorani)', en: 'Kurdish (Sorani)', native: 'کوردیی سۆرانی' },
+            { code: 'ln', flag: '🇨🇩', vi: 'Tiếng Lingala', en: 'Lingala', native: 'Lingála' },
+            { code: 'lg', flag: '🇺🇬', vi: 'Tiếng Luganda', en: 'Luganda', native: 'Luganda' },
+            { code: 'mai', flag: '🇮🇳', vi: 'Tiếng Maithili', en: 'Maithili', native: 'मैथिली' },
+            { code: 'mni-Mtei', flag: '🇮🇳', vi: 'Tiếng Manipuri', en: 'Meiteilon (Manipuri)', native: 'ꯃꯩꯇꯩꯂꯣꯟ' },
+            { code: 'lus', flag: '🇮🇳', vi: 'Tiếng Mizo', en: 'Mizo', native: 'Mizo ṭawng' },
+            { code: 'om', flag: '🇪🇹', vi: 'Tiếng Oromo', en: 'Oromo', native: 'Afaan Oromoo' },
+            { code: 'qu', flag: '🇵🇪', vi: 'Tiếng Quechua', en: 'Quechua', native: 'Runasimi' },
+            { code: 'sa', flag: '🇮🇳', vi: 'Tiếng Phạn (Sanskrit)', en: 'Sanskrit', native: 'संस्कृतम्' },
+            { code: 'nso', flag: '🇿🇦', vi: 'Tiếng Sepedi', en: 'Sepedi', native: 'Sepedi' },
+            { code: 'ti', flag: '🇪🇷', vi: 'Tiếng Tigrinya', en: 'Tigrinya', native: 'ትግርኛ' },
+            { code: 'ts', flag: '🇿🇦', vi: 'Tiếng Tsonga', en: 'Tsonga', native: 'Xitsonga' },
+            { code: 'ak', flag: '🇬🇭', vi: 'Tiếng Twi (Akan)', en: 'Twi', native: 'Twi' }
+        ];
+
+        let currentLangCode = localStorage.getItem('studyhub_lang') || 'vi';
+
+        function getLanguageObj(code) {
+            return WORLD_LANGUAGES.find(l => l.code === code) || WORLD_LANGUAGES[0];
+        }
+
+        function updateLanguageUI() {
+            const langObj = getLanguageObj(currentLangCode);
+            const headerFlag = document.getElementById('headerLangFlag');
+            const headerName = document.getElementById('headerLangName');
+            const settingFlag = document.getElementById('settingLangFlag');
+            const settingLabel = document.getElementById('settingLangLabel');
+
+            if (headerFlag) headerFlag.innerText = langObj.flag;
+            if (headerName) headerName.innerText = langObj.native;
+            if (settingFlag) settingFlag.innerText = langObj.flag;
+            if (settingLabel) settingLabel.innerText = `${langObj.native} (${langObj.vi})`;
+        }
+
+        function openLanguageModal() {
+            document.getElementById('language-modal').classList.remove('hidden');
+            const searchEl = document.getElementById('langSearchInput');
+            if (searchEl) {
+                searchEl.value = '';
+                renderLanguageGrid(WORLD_LANGUAGES);
+                setTimeout(() => searchEl.focus(), 60);
+            }
+            lucide.createIcons();
+        }
+
+        function closeLanguageModal() {
+            document.getElementById('language-modal').classList.add('hidden');
+        }
+
+        function filterLanguages(query) {
+            const q = query.trim().toLowerCase();
+            if (!q) {
+                renderLanguageGrid(WORLD_LANGUAGES);
+                return;
+            }
+            const filtered = WORLD_LANGUAGES.filter(lang =>
+                lang.vi.toLowerCase().includes(q) ||
+                lang.en.toLowerCase().includes(q) ||
+                lang.native.toLowerCase().includes(q) ||
+                lang.code.toLowerCase().includes(q)
+            );
+            renderLanguageGrid(filtered);
+        }
+
+        function renderLanguageGrid(list) {
+            const grid = document.getElementById('languageGrid');
+            if (!grid) return;
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs font-bold text-muted-custom">Không tìm thấy ngôn ngữ phù hợp 🌍</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(lang => {
+                const isSelected = lang.code === currentLangCode;
+                return `
+                    <button type="button" onclick="selectLanguage('${lang.code}')"
+                        class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl border text-left transition-all
+                        ${isSelected
+                            ? 'bg-[#7E6CD1] text-white border-[#7E6CD1] shadow-sm'
+                            : 'sub-item bg-[#FAF9FE] hover:bg-[#EFEBFD] border-purple-50 text-heading'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-lg shrink-0 leading-none">${lang.flag}</span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-extrabold truncate">${escapeHTML(lang.native)}</p>
+                                <p class="text-[10px] truncate ${isSelected ? 'text-purple-100' : 'text-muted-custom'}">${escapeHTML(lang.vi)} • ${escapeHTML(lang.en)}</p>
+                            </div>
+                        </div>
+                        ${isSelected ? '<span class="text-xs font-black shrink-0">✓</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Thiết lập cookie & kích hoạt Google Translate Engine ngầm để dịch toàn trang
+        function setGoogleTranslateCookie(langCode) {
+            const cookieVal = langCode === 'vi' ? '' : `/vi/${langCode}`;
+            const domain = window.location.hostname;
+
+            if (langCode === 'vi') {
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                if (domain) {
+                    document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${domain};`;
+                }
+            } else {
+                document.cookie = `googtrans=${cookieVal}; path=/;`;
+                if (domain) {
+                    document.cookie = `googtrans=${cookieVal}; path=/; domain=.${domain};`;
+                }
+            }
+        }
+
+        function triggerGoogleTranslateCombo(langCode, attempt = 0) {
+            const combo = document.querySelector('.goog-te-combo');
+            if (combo) {
+                combo.value = langCode;
+                combo.dispatchEvent(new Event('change'));
+                return true;
+            }
+            if (attempt < 15) {
+                setTimeout(() => triggerGoogleTranslateCombo(langCode, attempt + 1), 250);
+            }
+            return false;
+        }
+
+        function selectLanguage(langCode) {
+            currentLangCode = langCode;
+            localStorage.setItem('studyhub_lang', langCode);
+            updateLanguageUI();
+            closeLanguageModal();
+
+            const langObj = getLanguageObj(langCode);
+            setGoogleTranslateCookie(langCode);
+
+            if (langCode === 'vi') {
+                // Nếu quay về tiếng Việt gốc, khôi phục nhanh hoặc reload sạch nếu đã từng dịch DOM
+                const combo = document.querySelector('.goog-te-combo');
+                if (combo && combo.value && combo.value !== 'vi') {
+                    combo.value = 'vi';
+                    combo.dispatchEvent(new Event('change'));
+                    setTimeout(() => window.location.reload(), 150);
+                } else {
+                    showToast(`🇻🇳 Đã chuyển sang Tiếng Việt`);
+                }
+                return;
+            }
+
+            const triggered = triggerGoogleTranslateCombo(langCode);
+            showToast(`${langObj.flag} Đang dịch sang ${langObj.native}...`);
+
+            // Fallback nếu widget Google Translate chưa khởi tạo kịp
+            if (!triggered) {
+                setTimeout(() => {
+                    if (!document.querySelector('.goog-te-combo')) {
+                        window.location.reload();
+                    }
+                }, 1200);
+            }
+        }
+
+        // Khởi tạo Google Translate Widget ngầm
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'vi',
+                autoDisplay: false
+            }, 'google_translate_element');
+
+            if (currentLangCode && currentLangCode !== 'vi') {
+                setGoogleTranslateCookie(currentLangCode);
+                triggerGoogleTranslateCombo(currentLangCode);
+            }
+        }
+
+        // Tải script Google Translate không đồng bộ
+        (function loadGoogleTranslateScript() {
+            if (currentLangCode && currentLangCode !== 'vi') {
+                setGoogleTranslateCookie(currentLangCode);
+            }
+            const script = document.createElement('script');
+            script.type = 'text/javascript';
+            script.async = true;
+            script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+            document.head.appendChild(script);
+        })();
+
+        // =========================================================================
+        // 1. DỮ LIỆU KHỞI TẠO MẶC ĐỊNH HOÀN TOÀN TRỐNG / BẰNG 0
+        // =========================================================================
+        let tasks = JSON.parse(localStorage.getItem('studyhub_tasks') || '[]');
+        let classes = JSON.parse(localStorage.getItem('studyhub_classes') || '[]');
+        let files = JSON.parse(localStorage.getItem('studyhub_files') || '[]');
+        let goals = JSON.parse(localStorage.getItem('studyhub_goals') || '[]');
+        let studySessions = JSON.parse(localStorage.getItem('studyhub_sessions') || '[]');
+        let profile = JSON.parse(localStorage.getItem('studyhub_profile') || '{"name":"Học sinh","email":""}');
+
+        let currentTaskFilter = 'all';
+        let currentDocInputType = 'link';
+        let calendarReferenceDate = new Date(); // Ngày mốc để xác định tuần đang hiển thị trên lịch
+        let selectedCalendarDateISO = getTodayISO(); // Ngày đang được chọn trên lịch tuần
+
+        function saveData() {
+            localStorage.setItem('studyhub_tasks', JSON.stringify(tasks));
+            localStorage.setItem('studyhub_classes', JSON.stringify(classes));
+            localStorage.setItem('studyhub_files', JSON.stringify(files));
+            localStorage.setItem('studyhub_goals', JSON.stringify(goals));
+            localStorage.setItem('studyhub_sessions', JSON.stringify(studySessions));
+            localStorage.setItem('studyhub_profile', JSON.stringify(profile));
+        }
+
+        // Chuyển đổi chuỗi YYYY-MM-DD sang đối tượng Date theo giờ địa phương
+        function parseLocalDate(dateStr) {
+            if (!dateStr) return null;
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return null;
+            return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        }
+
+        // Format Date sang chuỗi YYYY-MM-DD
+        function formatDateToISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // Lấy danh sách 7 ngày (T2 -> CN) của tuần chứa targetDate
+        function getWeekDates(targetDate) {
+            const ref = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+            const day = ref.getDay(); // 0 = CN, 1 = T2...
+            const diffToMonday = day === 0 ? -6 : 1 - day;
+            const monday = new Date(ref);
+            monday.setDate(ref.getDate() + diffToMonday);
+
+            const dates = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                dates.push(d);
+            }
+            return dates;
+        }
+
+        // Tự động chuyển tuần trên lịch trang chủ tới tuần chứa ngày YYYY-MM-DD
+        function jumpCalendarToDate(dateStr) {
+            const parsed = parseLocalDate(dateStr);
+            if (!parsed || isNaN(parsed.getTime())) return;
+            calendarReferenceDate = parsed;
+            selectedCalendarDateISO = formatDateToISO(parsed);
+            renderWeekDays();
+            renderClasses();
+        }
+
+        // Chuyển tuần thủ công bằng nút < hoặc >
+        function changeCalendarWeek(offsetWeeks) {
+            calendarReferenceDate.setDate(calendarReferenceDate.getDate() + offsetWeeks * 7);
+            const weekDates = getWeekDates(calendarReferenceDate);
+            selectedCalendarDateISO = formatDateToISO(weekDates[0]);
+            renderWeekDays();
+            renderClasses();
+        }
+
+        // Chọn một ngày cụ thể trong tuần
+        function selectCalendarDay(isoStr) {
+            selectedCalendarDateISO = isoStr;
+            renderWeekDays();
+            renderClasses();
+        }
+
+        // Định dạng thời gian học thân thiện (giây -> giờ / phút / giây)
+        function formatStudyDuration(totalSec) {
+            if (!totalSec || totalSec <= 0) return '0 phút';
+            const hrs = Math.floor(totalSec / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            if (hrs > 0) {
+                return `${hrs} giờ ${mins} phút`;
+            }
+            if (mins > 0) {
+                return secs > 0 ? `${mins} phút ${secs} giây` : `${mins} phút`;
+            }
+            return `${secs} giây`;
+        }
+
+        // Lấy chuỗi ngày hôm nay YYYY-MM-DD theo giờ địa phương
+        function getTodayISO() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // Chống chèn mã độc HTML
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[char]);
+        }
+
+        // 2. ĐIỀU HƯỚNG GIỮA CÁC TRANG
+        function showPage(pageId, btnElement) {
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.add('hidden');
+                section.classList.remove('flex');
+            });
+
+            const targetSection = document.getElementById('page-' + pageId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                targetSection.classList.add('flex');
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-[#998AE0]', 'text-white', 'font-bold', 'shadow-sm');
+                btn.classList.add('text-purple-100', 'font-semibold');
+            });
+
+            const activeBtn = btnElement || document.querySelector(`.nav-btn[onclick*="'${pageId}'"]`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-purple-100', 'font-semibold');
+                activeBtn.classList.add('bg-[#998AE0]', 'text-white', 'font-bold', 'shadow-sm');
+            }
+
+            if (pageId === 'analytics') updateStats();
+        }
+
+        // 3. RENDER HÀNG NGÀY TRONG TUẦN (T2 - CN) & DẤU CHẤM SỰ KIỆN
+        function renderWeekDays() {
+            const container = document.getElementById('week-days-row');
+            const now = new Date();
+            const todayISO = formatDateToISO(now);
+            const weekDates = getWeekDates(calendarReferenceDate);
+
+            // Cập nhật nhãn khoảng ngày của tuần (VD: 01/12 - 07/12/2026)
+            const firstDay = weekDates[0];
+            const lastDay = weekDates[6];
+            const rangeLabel = document.getElementById('weekRangeLabel');
+            if (rangeLabel) {
+                const fStr = `${String(firstDay.getDate()).padStart(2, '0')}/${String(firstDay.getMonth() + 1).padStart(2, '0')}`;
+                const lStr = `${String(lastDay.getDate()).padStart(2, '0')}/${String(lastDay.getMonth() + 1).padStart(2, '0')}/${lastDay.getFullYear()}`;
+                rangeLabel.innerText = `${fStr} - ${lStr}`;
+            }
+
+            const dayNames = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+            container.innerHTML = '';
+
+            for (let i = 0; i < 7; i++) {
+                const d = weekDates[i];
+                const iso = formatDateToISO(d);
+                const isSelected = iso === selectedCalendarDateISO;
+                const isToday = iso === todayISO;
+
+                // Kiểm tra ngày này có lịch học hoặc task có deadline không
+                const hasClass = classes.some(c => c.date === iso);
+                const hasTask = tasks.some(t => t.deadline === iso);
+
+                const el = document.createElement('div');
+                el.className = 'flex flex-col items-center cursor-pointer group';
+                el.onclick = () => selectCalendarDay(iso);
+
+                let dotHtml = '<span class="w-1.5 h-1.5 mt-1"></span>';
+                if (hasClass && hasTask) {
+                    dotHtml = `<span class="flex items-center gap-0.5 mt-1"><span class="w-1.5 h-1.5 rounded-full bg-[#8D79E6]"></span><span class="w-1.5 h-1.5 rounded-full bg-[#F472B6]"></span></span>`;
+                } else if (hasClass) {
+                    dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-[#8D79E6] mt-1"></span>`;
+                } else if (hasTask) {
+                    dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-[#F472B6] mt-1"></span>`;
+                }
+
+                el.innerHTML = `
+                    <span class="text-[11px] font-bold text-muted-custom mb-1.5">${dayNames[i]}</span>
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold transition-all notranslate
+                        ${isSelected
+                            ? 'bg-[#7E6CD1] text-white shadow-md scale-105'
+                            : isToday
+                                ? 'bg-[#EFEBFD] text-[#7E6CD1] ring-1 ring-[#7E6CD1]'
+                                : 'text-heading group-hover:bg-purple-50'}">
+                        ${d.getDate()}
+                    </div>
+                    ${dotHtml}
+                `;
+                container.appendChild(el);
+            }
+
+            // Hiển thị ngày hiện tại trên banner
+            const daysVN = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+            document.getElementById('todayDateLabel').innerText =
+                `Hôm nay là ngày ${now.getDate()} tháng ${now.getMonth() + 1}, ${daysVN[now.getDay()]}`;
+        }
+
+        // 4. QUẢN LÝ NHIỆM VỤ
+        function getPriorityBadge(priority) {
+            if (priority === 'Cao') {
+                return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FFE4E6] text-[#F43F5E] shrink-0">Cao</span>`;
+            } else if (priority === 'Trung bình') {
+                return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FEF3C7] text-[#D97706] shrink-0">Trung bình</span>`;
+            }
+            return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#DCFCE7] text-[#16A34A] shrink-0">Thấp</span>`;
+        }
+
+        function addTask() {
+            const nameInput = document.getElementById('taskName');
+            const name = nameInput.value.trim();
+            const deadline = document.getElementById('taskDeadline').value;
+            const priority = document.getElementById('taskPriority').value;
+
+            if (!name) {
+                showToast('⚠️ Vui lòng nhập tên nhiệm vụ!');
+                return;
+            }
+
+            tasks.unshift({ name, deadline, priority, done: false });
+            nameInput.value = '';
+            saveData();
+
+            // Tự động chuyển tuần trên lịch trang chủ nếu nhiệm vụ có ngày tháng năm
+            if (deadline) {
+                jumpCalendarToDate(deadline);
+            } else {
+                renderWeekDays();
+                renderClasses();
+            }
+
+            renderTasks();
+            showToast('✨ Đã thêm nhiệm vụ mới!');
+        }
+
+        function toggleTask(index) {
+            tasks[index].done = !tasks[index].done;
+            saveData();
+            renderTasks();
+            renderClasses();
+        }
+
+        function deleteTask(index, event) {
+            if (event) event.stopPropagation();
+            tasks.splice(index, 1);
+            saveData();
+            renderWeekDays();
+            renderClasses();
+            renderTasks();
+            showToast('🗑️ Đã xóa nhiệm vụ');
+        }
+
+        function setTaskFilter(filter, btnEl) {
+            currentTaskFilter = filter;
+            document.querySelectorAll('.task-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-[#7E6CD1]', 'text-white');
+                btn.classList.add('bg-[#F3F0FC]', 'text-[#6B5CA8]');
+            });
+            btnEl.classList.remove('bg-[#F3F0FC]', 'text-[#6B5CA8]');
+            btnEl.classList.add('bg-[#7E6CD1]', 'text-white');
+            renderTasks();
+        }
+
+        function renderTasks() {
+            // Render trang Nhiệm vụ đầy đủ
+            let fullHtml = '';
+            tasks.forEach((task, index) => {
+                fullHtml += `
+                <div class="sub-item task-row flex items-center justify-between gap-3 bg-[#FAF9FE] px-4 py-3 rounded-2xl border border-purple-50">
+                    <label class="flex items-center gap-3 cursor-pointer min-w-0 flex-1">
+                        <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask(${index})" class="accent-[#7E6CD1] w-4 h-4 rounded">
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold truncate ${task.done ? 'line-through opacity-50' : ''}">${escapeHTML(task.name)}</p>
+                            ${task.deadline ? `<p class="text-[11px] text-muted-custom">Hạn: <span class="notranslate">${escapeHTML(task.deadline)}</span></p>` : ''}
+                        </div>
+                    </label>
+                    <div class="flex items-center gap-2 shrink-0">
+                        ${getPriorityBadge(task.priority)}
+                        <button onclick="deleteTask(${index}, event)" class="text-muted-custom hover:text-rose-500 p-1">🗑️</button>
+                    </div>
+                </div>`;
+            });
+            document.getElementById('taskList').innerHTML =
+                fullHtml || '<p class="text-sm text-muted-custom py-4 text-center">Chưa có nhiệm vụ nào.</p>';
+
+            // Render trên Dashboard (có lọc tab)
+            const filtered = tasks
+                .map((t, idx) => ({ ...t, origIndex: idx }))
+                .filter(t => {
+                    if (currentTaskFilter === 'pending') return !t.done;
+                    if (currentTaskFilter === 'completed') return t.done;
+                    return true;
+                });
+
+            let dashHtml = '';
+            filtered.forEach(task => {
+                dashHtml += `
+                <div onclick="toggleTask(${task.origIndex})" class="sub-item task-row flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl border border-purple-50 bg-[#FAF9FE] hover:bg-[#F3F0FC] cursor-pointer transition-all">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-5 h-5 rounded-full flex items-center justify-center shrink-0
+                            ${task.done ? 'bg-[#7E6CD1] text-white' : 'border-2 border-[#C4B8F2] bg-white'}">
+                            ${task.done ? '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                        </div>
+                        <span class="text-xs sm:text-[13px] font-bold truncate ${task.done ? 'line-through opacity-50' : ''}">
+                            ${escapeHTML(task.name)}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        ${!task.done ? getPriorityBadge(task.priority) : ''}
+                        <button onclick="deleteTask(${task.origIndex}, event)" class="text-xs opacity-60 hover:opacity-100 px-1">🗑️</button>
+                    </div>
+                </div>`;
+            });
+            document.getElementById('dashboardTasks').innerHTML =
+                dashHtml || '<div class="text-center py-10 text-xs font-semibold text-muted-custom">Chưa có nhiệm vụ nào.</div>';
+
+            updateStats();
+        }
+
+        // 5. QUẢN LÝ LỊCH HỌC
+        function addClass() {
+            const name = document.getElementById('className').value.trim();
+            const date = document.getElementById('classDate').value;
+            const time = document.getElementById('classTime').value.trim();
+
+            if (!name || !date) {
+                showToast('⚠️ Vui lòng nhập tên môn học và ngày học!');
+                return;
+            }
+
+            classes.push({ name, date, time: time || 'Chưa đặt giờ' });
+            document.getElementById('className').value = '';
+            document.getElementById('classTime').value = '';
+            saveData();
+
+            // Tự động chuyển tuần trên lịch trang chủ sang tuần có ngày vừa thêm
+            jumpCalendarToDate(date);
+            showToast('📅 Đã thêm lịch học và chuyển tới tuần tương ứng!');
+        }
+
+        function deleteClass(index) {
+            classes.splice(index, 1);
+            saveData();
+            renderWeekDays();
+            renderClasses();
+            showToast('🗑️ Đã xóa lịch học');
+        }
+
+        function renderClasses() {
+            const borderColors = ['bg-[#8D79E6]', 'bg-[#F472B6]', 'bg-[#4ADE80]', 'bg-[#FACC15]'];
+            const dotColors = ['bg-[#8D79E6]', 'bg-[#F472B6]', 'bg-[#4ADE80]', 'bg-[#FACC15]'];
+
+            // Render trên trang Lịch học
+            let fullHtml = '';
+            classes.forEach((item, index) => {
+                fullHtml += `
+                <div class="sub-item flex items-center justify-between gap-3 bg-[#FAF9FE] p-4 rounded-2xl border border-purple-50">
+                    <div>
+                        <b class="text-sm text-heading">${escapeHTML(item.name)}</b>
+                        <p class="text-xs text-muted-custom mt-0.5">📅 <span class="notranslate">${escapeHTML(item.date)}</span> • ⏰ <span class="notranslate">${escapeHTML(item.time)}</span></p>
+                    </div>
+                    <button onclick="deleteClass(${index})" class="bg-rose-100 hover:bg-rose-200 text-rose-600 text-xs font-bold px-3.5 py-1.5 rounded-xl">Xóa</button>
+                </div>`;
+            });
+            document.getElementById('classList').innerHTML =
+                fullHtml || '<p class="text-sm text-muted-custom">Chưa có lịch học nào.</p>';
+
+            // Render trên Dashboard ("Lịch học tuần này"): hiển thị sự kiện thuộc tuần đang xem
+            const weekDates = getWeekDates(calendarReferenceDate);
+            const weekISOSet = new Set(weekDates.map(d => formatDateToISO(d)));
+
+            // Gom cả Lịch học (classes) và Nhiệm vụ có ngày hạn (tasks) trong tuần đang hiển thị
+            const weekEvents = [];
+            classes.forEach(c => {
+                if (weekISOSet.has(c.date)) {
+                    weekEvents.push({
+                        type: 'class',
+                        date: c.date,
+                        time: c.time,
+                        title: c.name
+                    });
+                }
+            });
+            tasks.forEach(t => {
+                if (t.deadline && weekISOSet.has(t.deadline)) {
+                    weekEvents.push({
+                        type: 'task',
+                        date: t.deadline,
+                        time: 'Hạn chót',
+                        title: t.name,
+                        done: t.done
+                    });
+                }
+            });
+
+            // Ưu tiên đưa sự kiện của ngày đang chọn lên trước, sau đó sắp xếp theo ngày
+            weekEvents.sort((a, b) => {
+                if (a.date === selectedCalendarDateISO && b.date !== selectedCalendarDateISO) return -1;
+                if (b.date === selectedCalendarDateISO && a.date !== selectedCalendarDateISO) return 1;
+                return a.date.localeCompare(b.date);
+            });
+
+            let dashHtml = '';
+            weekEvents.slice(0, 4).forEach((ev, idx) => {
+                const isSelectedDay = ev.date === selectedCalendarDateISO;
+                const barColor = ev.type === 'task' ? 'bg-[#F472B6]' : borderColors[idx % borderColors.length];
+                const dayShort = ev.date.slice(5).split('-').reverse().join('/');
+                dashHtml += `
+                <div class="sub-item flex items-center gap-2.5 ${isSelectedDay ? 'bg-[#EFEBFD] ring-1 ring-[#C9BEF5]' : 'bg-[#F6F4FD]'} px-3.5 py-2.5 rounded-2xl transition-all">
+                    <span class="w-1.5 h-6 rounded-full ${barColor} shrink-0"></span>
+                    <span class="text-[11px] font-extrabold text-[#7E6CD1] shrink-0 notranslate">${dayShort}</span>
+                    <span class="text-xs font-bold text-muted-custom shrink-0">${escapeHTML(ev.time)}</span>
+                    <span class="text-xs font-extrabold text-heading truncate ${ev.done ? 'line-through opacity-50' : ''}">${escapeHTML(ev.title)}</span>
+                </div>`;
+            });
+            document.getElementById('dashboardClassesList').innerHTML =
+                dashHtml || '<div class="text-center py-6 text-xs font-semibold text-muted-custom">Không có lịch học hay nhiệm vụ nào trong tuần này.</div>';
+
+            // Render trên Dashboard ("Buổi học sắp tới")
+            let upcomingHtml = '';
+            classes.slice(0, 3).forEach((item, idx) => {
+                const dotColor = dotColors[idx % dotColors.length];
+                upcomingHtml += `
+                <div class="flex items-center gap-3 text-xs py-1.5 border-b border-purple-50 last:border-none">
+                    <span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0"></span>
+                    <span class="font-bold text-muted-custom w-16 shrink-0 truncate notranslate">${escapeHTML(item.date.slice(5))}</span>
+                    <span class="font-extrabold text-heading truncate flex-1">${escapeHTML(item.name)}</span>
+                    <span class="text-muted-custom shrink-0">(${escapeHTML(item.time)})</span>
+                </div>`;
+            });
+            document.getElementById('upcomingClassesList').innerHTML =
+                upcomingHtml || '<div class="text-center py-4 text-xs font-semibold text-muted-custom">Chưa có buổi học sắp tới.</div>';
+        }
+
+        // 6. QUẢN LÝ TÀI LIỆU (HỖ TRỢ CẢ LINK URL VÀ TẢI TỆP LÊN)
+        function switchDocInputType(type) {
+            currentDocInputType = type;
+            const linkBtn = document.getElementById('docTypeLinkBtn');
+            const fileBtn = document.getElementById('docTypeFileBtn');
+            const linkInput = document.getElementById('fileLinkInput');
+            const fileInput = document.getElementById('fileUpload');
+
+            if (type === 'link') {
+                linkBtn.classList.add('bg-[#7E6CD1]', 'text-white');
+                linkBtn.classList.remove('text-[#6B5CA8]');
+                fileBtn.classList.remove('bg-[#7E6CD1]', 'text-white');
+                fileBtn.classList.add('text-[#6B5CA8]');
+                linkInput.classList.remove('hidden');
+                fileInput.classList.add('hidden');
+            } else {
+                fileBtn.classList.add('bg-[#7E6CD1]', 'text-white');
+                fileBtn.classList.remove('text-[#6B5CA8]');
+                linkBtn.classList.remove('bg-[#7E6CD1]', 'text-white');
+                linkBtn.classList.add('text-[#6B5CA8]');
+                fileInput.classList.remove('hidden');
+                linkInput.classList.add('hidden');
+            }
+        }
+
+        function addFile() {
+            const name = document.getElementById('fileName').value.trim();
+
+            if (!name) {
+                showToast('⚠️ Vui lòng nhập tên tài liệu!');
+                return;
+            }
+
+            if (currentDocInputType === 'link') {
+                let url = document.getElementById('fileLinkInput').value.trim();
+                if (!url) {
+                    showToast('⚠️ Vui lòng dán đường dẫn tài liệu!');
+                    return;
+                }
+                if (!/^https?:\/\//i.test(url)) {
+                    url = 'https://' + url;
+                }
+                files.unshift({
+                    name,
+                    type: 'link',
+                    url: url,
+                    fileName: url
+                });
+                document.getElementById('fileLinkInput').value = '';
+            } else {
+                const fileInput = document.getElementById('fileUpload');
+                const file = fileInput.files[0];
+                if (!file) {
+                    showToast('⚠️ Vui lòng chọn tệp tài liệu!');
+                    return;
+                }
+                files.unshift({
+                    name,
+                    type: 'file',
+                    fileName: file.name
+                });
+                fileInput.value = '';
+            }
+
+            document.getElementById('fileName').value = '';
+            saveData();
+            renderFiles();
+            showToast('📚 Đã lưu tài liệu thành công!');
+        }
+
+        function deleteFile(index) {
+            files.splice(index, 1);
+            saveData();
+            renderFiles();
+            showToast('🗑️ Đã xóa tài liệu');
+        }
+
+        function renderFiles() {
+            let html = '';
+            files.forEach((file, index) => {
+                const isLink = file.type === 'link';
+                html += `
+                <div class="sub-item flex flex-wrap items-center justify-between gap-3 bg-[#FAF9FE] p-4 rounded-2xl border border-purple-50">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isLink ? 'bg-[#E0F2FE] text-[#0284C7]' : 'bg-[#EDE9FE] text-[#7C3AED]'}">
+                                ${isLink ? '🔗 Link' : '📄 Tệp'}
+                            </span>
+                            <b class="text-sm text-heading truncate">${escapeHTML(file.name)}</b>
+                        </div>
+                        <p class="text-xs text-muted-custom truncate notranslate">${escapeHTML(file.fileName)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        ${isLink ? `<a href="${escapeHTML(file.url)}" target="_blank" rel="noopener noreferrer" class="bg-[#EFEBFD] hover:bg-[#E2DBFA] text-[#6654B8] text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition-colors">Mở link ↗</a>` : ''}
+                        <button onclick="deleteFile(${index})" class="bg-rose-100 hover:bg-rose-200 text-rose-600 text-xs font-bold px-3 py-1.5 rounded-xl">Xóa</button>
+                    </div>
+                </div>`;
+            });
+            document.getElementById('fileList').innerHTML =
+                html || '<p class="text-sm text-muted-custom">Chưa có tài liệu nào.</p>';
+        }
+
+        // 8. CẬP NHẬT THỐNG KÊ & BIỂU ĐỒ DONUT + THỜI GIAN HỌC (MẶC ĐỊNH = 0)
+        function updateStats() {
+            const total = tasks.length;
+            const done = tasks.filter(t => t.done).length;
+            const left = total - done;
+            const percent = total ? Math.round((done / total) * 100) : 0;
+
+            // Dashboard
+            document.getElementById('totalTasks').innerText = total;
+            document.getElementById('completedTasks').innerText = done;
+            document.getElementById('remainingTasks').innerText = left;
+            document.getElementById('percentage').innerText = percent + '%';
+
+            // Biểu đồ Donut SVG
+            const circumference = 2 * Math.PI * 38; // 238.76
+            const offset = circumference - (percent / 100) * circumference;
+            document.getElementById('donut-circle').style.strokeDashoffset = offset;
+
+            // Trang Thống kê nhiệm vụ
+            document.getElementById('statTotal').innerText = total;
+            document.getElementById('statDone').innerText = done;
+            document.getElementById('statPercent').innerText = percent + '%';
+            document.getElementById('analyticsBar').style.width = percent + '%';
+            document.getElementById('analyticsText').innerText = percent + '% hoàn thành';
+
+            // Thống kê thời gian học
+            const todayStr = getTodayISO();
+            const totalSeconds = studySessions.reduce((acc, s) => acc + (s.seconds || 0), 0);
+            const todaySeconds = studySessions
+                .filter(s => s.date === todayStr)
+                .reduce((acc, s) => acc + (s.seconds || 0), 0);
+            const sessionCount = studySessions.length;
+            const avgSeconds = sessionCount > 0 ? Math.round(totalSeconds / sessionCount) : 0;
+
+            document.getElementById('todayStudyTimeQuick').innerText = formatStudyDuration(todaySeconds);
+            document.getElementById('statTotalStudyTime').innerText = formatStudyDuration(totalSeconds);
+            document.getElementById('statTodayStudyTime').innerText = formatStudyDuration(todaySeconds);
+            document.getElementById('statSessionCount').innerText = sessionCount;
+            document.getElementById('statAvgStudyTime').innerText = formatStudyDuration(avgSeconds);
+
+            renderWeeklyStudyCharts();
+        }
+
+        function renderWeeklyStudyCharts() {
+            const now = new Date();
+            const currentDay = now.getDay();
+            const diffToMonday = currentDay === 0 ? -6 : 1 - currentDay;
+            const monday = new Date(now);
+            monday.setDate(now.getDate() + diffToMonday);
+
+            const dayNames = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+            const dailySeconds = [];
+
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const sumSec = studySessions
+                    .filter(s => s.date === iso)
+                    .reduce((acc, s) => acc + (s.seconds || 0), 0);
+                dailySeconds.push(sumSec);
+            }
+
+            const maxSec = Math.max(...dailySeconds, 1);
+            const hasAnyData = dailySeconds.some(v => v > 0);
+
+            // Biểu đồ nhỏ trên Dashboard
+            const miniChart = document.getElementById('miniWeekStudyBars');
+            if (miniChart) {
+                miniChart.innerHTML = dailySeconds.map((sec, idx) => {
+                    const heightPct = hasAnyData && sec > 0 ? Math.max(18, Math.round((sec / maxSec) * 100)) : 12;
+                    const barColor = sec > 0 ? 'bg-[#8573D6]' : 'bg-[#EAE4FA]';
+                    return `
+                        <div class="flex flex-col items-center justify-end gap-1 flex-1 h-full">
+                            <div class="w-full ${barColor} rounded-t-md transition-all duration-300" style="height: ${heightPct}%"></div>
+                            <span class="text-[9px] font-bold text-muted-custom">${dayNames[idx]}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Biểu đồ lớn ở trang Thống kê
+            const bigChart = document.getElementById('analyticsStudyChart');
+            if (bigChart) {
+                bigChart.innerHTML = dailySeconds.map((sec, idx) => {
+                    const heightPct = hasAnyData && sec > 0 ? Math.max(12, Math.round((sec / maxSec) * 100)) : 4;
+                    const minsLabel = sec > 0 ? `${Math.max(1, Math.round(sec / 60))}p` : '0p';
+                    const barColor = sec > 0 ? 'bg-gradient-to-t from-[#7E6CD1] to-[#A798EC]' : 'bg-[#EAE4FA]';
+                    return `
+                        <div class="flex flex-col items-center justify-end h-full gap-1.5">
+                            <span class="text-[11px] font-extrabold text-[#7E6CD1] notranslate">${minsLabel}</span>
+                            <div class="w-full max-w-[44px] ${barColor} rounded-t-xl transition-all duration-500" style="height: ${heightPct}%"></div>
+                            <span class="text-xs font-extrabold text-heading pt-1">${dayNames[idx]}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // 9. ĐỒNG HỒ ĐẾM GIỜ HỌC KHÔNG GIỚI HẠN (STOPWATCH - MẶC ĐỊNH 00:00:00)
+        let stopwatchSeconds = 0;
+        let stopwatchInterval = null;
+        let isStopwatchRunning = false;
+
+        function updateStopwatchDisplay() {
+            const hrs = Math.floor(stopwatchSeconds / 3600).toString().padStart(2, '0');
+            const mins = Math.floor((stopwatchSeconds % 3600) / 60).toString().padStart(2, '0');
+            const secs = (stopwatchSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('stopwatch-display').innerText = `${hrs}:${mins}:${secs}`;
+        }
+
+        function toggleStopwatch() {
+            const icon = document.getElementById('stopwatch-icon');
+            if (isStopwatchRunning) {
+                clearInterval(stopwatchInterval);
+                isStopwatchRunning = false;
+                icon.setAttribute('data-lucide', 'play');
+                lucide.createIcons();
+                showToast('⏸️ Đã tạm dừng đếm giờ học');
+            } else {
+                isStopwatchRunning = true;
+                icon.setAttribute('data-lucide', 'pause');
+                lucide.createIcons();
+                showToast('⏱️ Bắt đầu đếm giờ học!');
+                stopwatchInterval = setInterval(() => {
+                    stopwatchSeconds++;
+                    updateStopwatchDisplay();
+                }, 1000);
+            }
+        }
+
+        function saveStudySession() {
+            if (stopwatchSeconds <= 0) {
+                showToast('⚠️ Bạn chưa có thời gian học để lưu!');
+                return;
+            }
+            const recorded = stopwatchSeconds;
+            clearInterval(stopwatchInterval);
+            isStopwatchRunning = false;
+            stopwatchSeconds = 0;
+            updateStopwatchDisplay();
+            document.getElementById('stopwatch-icon').setAttribute('data-lucide', 'play');
+            lucide.createIcons();
+
+            studySessions.push({
+                date: getTodayISO(),
+                seconds: recorded
+            });
+            saveData();
+            updateStats();
+            showToast(`🎉 Đã lưu phiên học (${formatStudyDuration(recorded)})!`);
+        }
+
+        function resetStopwatch() {
+            clearInterval(stopwatchInterval);
+            isStopwatchRunning = false;
+            stopwatchSeconds = 0;
+            updateStopwatchDisplay();
+            document.getElementById('stopwatch-icon').setAttribute('data-lucide', 'play');
+            lucide.createIcons();
+            showToast('🔄 Đã đặt lại đồng hồ về 00:00:00');
+        }
+
+        // 7. QUẢN LÝ MỤC TIÊU
+        function openGoalModal() {
+            document.getElementById('goal-modal').classList.remove('hidden');
+        }
+        function closeGoalModal() {
+            document.getElementById('goal-modal').classList.add('hidden');
+        }
+        function addGoal(e) {
+            e.preventDefault();
+            const title = document.getElementById('goalTitleInput').value.trim();
+            const percent = parseInt(document.getElementById('goalPercentInput').value, 10) || 0;
+            if (!title) return;
+
+            goals.push({ title, percent });
+            document.getElementById('goalTitleInput').value = '';
+            document.getElementById('goalPercentInput').value = 0;
+            document.getElementById('goalPercentPreview').innerText = '0%';
+            saveData();
+            renderGoals();
+            closeGoalModal();
+            showToast('🎯 Đã thêm mục tiêu mới!');
+        }
+        function deleteGoal(index) {
+            goals.splice(index, 1);
+            saveData();
+            renderGoals();
+        }
+        function renderGoals() {
+            let html = '';
+            goals.forEach((g, idx) => {
+                html += `
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-[#FEF3C7] text-[#F59E0B] flex items-center justify-center shrink-0">
+                        <i data-lucide="trophy" class="w-4 h-4"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <p class="text-xs font-bold text-heading truncate">${escapeHTML(g.title)}</p>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-extrabold text-[#7E6CD1] notranslate">${g.percent}%</span>
+                                <button onclick="deleteGoal(${idx})" class="text-[10px] text-muted-custom hover:text-rose-500">✕</button>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 bg-[#EFEBFD] rounded-full overflow-hidden">
+                            <div class="h-full bg-[#8B78E6] rounded-full transition-all duration-500" style="width: ${g.percent}%"></div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            document.getElementById('dashboardGoalsList').innerHTML =
+                html || '<div class="text-center py-3 text-xs font-semibold text-muted-custom">Chưa có mục tiêu nào (0%).</div>';
+            lucide.createIcons();
+        }
+
+        // 10. TÌM KIẾM, CÀI ĐẶT & CHẾ ĐỘ TỐI
+        function searchContent(value) {
+            const keyword = value.toLowerCase();
+            document.querySelectorAll('.task-row').forEach(item => {
+                item.style.display = item.innerText.toLowerCase().includes(keyword) ? 'flex' : 'none';
+            });
+        }
+
+        function toggleDark() {
+            document.body.classList.toggle('dark');
+            showToast(document.body.classList.contains('dark') ? '🌙 Đã bật chế độ tối' : '☀️ Đã bật chế độ sáng');
+        }
+
+        function saveProfileSettings() {
+            const nameVal = document.getElementById('settingDisplayName').value.trim();
+            const emailVal = document.getElementById('settingEmail').value.trim();
+            if (nameVal) profile.name = nameVal;
+            profile.email = emailVal;
+            saveData();
+            applyProfile();
+            showToast('✅ Đã lưu thông tin cá nhân!');
+        }
+
+        function applyProfile() {
+            const displayName = profile.name || 'Học sinh';
+            document.getElementById('headerUserName').innerText = displayName;
+            document.getElementById('bannerGreeting').innerText =
+                displayName === 'Học sinh' ? 'Xin chào! Chúc bạn học tập tốt' : `Chào buổi sáng, ${displayName}!`;
+            document.getElementById('settingDisplayName').value = profile.name === 'Học sinh' ? '' : profile.name;
+            document.getElementById('settingEmail').value = profile.email || '';
+        }
+
+        function resetAllData() {
+            tasks = [];
+            classes = [];
+            files = [];
+            goals = [];
+            studySessions = [];
+            profile = { name: 'Học sinh', email: '' };
+            calendarReferenceDate = new Date();
+            selectedCalendarDateISO = getTodayISO();
+            localStorage.removeItem('studyhub_tasks');
+            localStorage.removeItem('studyhub_classes');
+            localStorage.removeItem('studyhub_files');
+            localStorage.removeItem('studyhub_goals');
+            localStorage.removeItem('studyhub_sessions');
+            localStorage.removeItem('studyhub_profile');
+            applyProfile();
+            renderWeekDays();
+            renderTasks();
+            renderClasses();
+            renderFiles();
+            renderGoals();
+            resetStopwatch();
+            updateStats();
+            showToast('🔄 Toàn bộ dữ liệu đã được đặt lại về 0!');
+        }
+
+        function toggleNotifications() {
+            document.getElementById('notif-dropdown').classList.toggle('hidden');
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').innerText = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // KHỞI CHẠY ỨNG DỤNG
+        updateLanguageUI();
+        renderWeekDays();
+        applyProfile();
+        renderTasks();
+        renderClasses();
+        renderFiles();
+        renderGoals();
+        updateStopwatchDisplay();
+    </script>
+</body>
+</html>
